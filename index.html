@@ -962,6 +962,24 @@ const TG=HAS3D?{leaf:noisyGeo(new THREE.IcosahedronGeometry(1,1),.13,3.1,.55),tr
   branch:noisyGeo(new THREE.CylinderGeometry(.4,1,1,6,1),.05,5,.8),
   pine:noisyGeo(new THREE.ConeGeometry(1,1,10,2),.12,9,.6),snow:noisyGeo(new THREE.ConeGeometry(1,1,10,1),.12,9,.85)}:{};
 const TVC={};const tmat=c=>TVC[c]||(TVC[c]=new THREE.MeshLambertMaterial({color:c,vertexColors:true}));
+/* hojas sueltas: textura de una hoja con nervio central y muchas tarjetas de hoja alrededor de cada grupo */
+function leafTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  x.translate(32,34);x.rotate(-.5);x.beginPath();x.moveTo(0,-28);x.bezierCurveTo(17,-16,17,14,0,28);x.bezierCurveTo(-17,14,-17,-16,0,-28);x.closePath();
+  const g=x.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#c9c9c9');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'#a8a8a8');x.fillStyle=g;x.fill();
+  x.strokeStyle='rgba(60,60,60,.45)';x.lineWidth=2;x.beginPath();x.moveTo(0,-24);x.lineTo(0,26);for(let i=-2;i<=2;i++){x.moveTo(0,i*8);x.lineTo(9,i*8-6);x.moveTo(0,i*8);x.lineTo(-9,i*8-6)}x.stroke();
+  const t=new THREE.CanvasTexture(c);t.anisotropy=2;return t}
+function leafCards(n,size){const pos=[],nor=[],uv=[],col=[],idx=[],v=new THREE.Vector3(),u=new THREE.Vector3(),w=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;v.set(Math.cos(a)*r,y,Math.sin(a)*r);const rad=.88+hash(i,5)*.34,c=v.clone().multiplyScalar(rad);
+    u.crossVectors(v,Math.abs(v.y)>.9?new THREE.Vector3(1,0,0):up).normalize();w.crossVectors(v,u).normalize();
+    const tw=(hash(i,9)-.5)*2.2,ca=Math.cos(tw),sa=Math.sin(tw),U=u.clone().multiplyScalar(ca).addScaledVector(w,sa),W=w.clone().multiplyScalar(ca).addScaledVector(u,-sa);
+    const tilt=(hash(i,13)-.5)*.9;U.addScaledVector(v,tilt).normalize();const h=size*(.8+hash(i,17)*.45),b=pos.length/3;
+    [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]].forEach(([sx,sy,tu,tv])=>{pos.push(c.x+U.x*sx*h+W.x*sy*h,c.y+U.y*sx*h+W.y*sy*h,c.z+U.z*sx*h+W.z*sy*h);nor.push(v.x,v.y,v.z);uv.push(tu,tv);const k=Math.min(1,.62+.45*Math.min(1,Math.max(0,(v.y+1)/1.7))*(.8+hash(i,21)*.35));col.push(k,k,k)});
+    idx.push(b,b+1,b+2,b,b+2,b+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);return g}
+const LEAFT=HAS3D?leafTex():null;if(HAS3D){TG.cards=leafCards(46,.3);TG.core=noisyGeo(new THREE.IcosahedronGeometry(1,0),.1,3,.45)}
+const CMC={};const cmat=c=>CMC[c]||(CMC[c]=new THREE.MeshLambertMaterial({color:c,map:LEAFT,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true}));
+const pmat=(g,c)=>g==='cards'?cmat(c):tmat(c);
 const shade=(c,k)=>'#'+new THREE.Color(c).offsetHSL((hash(k,7)-.5)*.03,(hash(k,9)-.5)*.1,(hash(k,11)-.5)*.1).getHexString();
 /* lista de piezas de un árbol: {g:geometría, c:color, p:posición, s:escala, r:rotación} */
 function treeParts(t){const s=t.s,a=t.a||0,ca=Math.cos(a),sa=Math.sin(a),rot=(x,z)=>[x*ca-z*sa,x*sa+z*ca],P=[],tc=t.tc||'#7a5233',sd=t.k||1;
@@ -972,10 +990,10 @@ function treeParts(t){const s=t.s,a=t.a||0,ca=Math.cos(a),sa=Math.sin(a),rot=(x,
   [[.5,.85,.3],[.58,-.9,2.4],[.66,.75,4.3]].forEach(([y,tl,ang])=>{const yaw=ang+a,L=.34*s,dx=-Math.sin(tl)*Math.cos(yaw)*L/2,dz=Math.sin(tl)*Math.sin(yaw)*L/2;
     P.push({g:'branch',c:tc,p:[dx,y*s+Math.cos(tl)*L/2,dz],s:[.03*s,L,.03*s],r:[0,yaw,tl]})});
   [[0,1.02,0,.46,.42,0],[-.3,.95,.12,.32,.28,1],[.31,.97,-.1,.33,.29,1],[.05,1.3,.04,.36,.32,1],[-.17,1.2,-.24,.3,.27,0],[.2,1.2,.24,.29,.26,1],[.02,.9,-.3,.3,.25,0]].forEach(([x,y,z,r,ry,top],i)=>{
-    const [rx,rz]=rot(x,z);P.push({g:'leaf',c:shade(top?t.c2:t.c,sd*13+i),p:[rx*s,y*s,rz*s],s:[r*s,ry*s,r*s],r:[0,a+i*1.3,0]})});
+    const [rx,rz]=rot(x,z),cc=shade(top?t.c2:t.c,sd*13+i);P.push({g:'core',c:'#'+new THREE.Color(cc).multiplyScalar(.55).getHexString(),p:[rx*s,y*s,rz*s],s:[r*.8*s,ry*.8*s,r*.8*s],r:[0,a+i*1.3,0]});P.push({g:'cards',c:cc,p:[rx*s,y*s,rz*s],s:[r*s,ry*s,r*s],r:[0,a+i*1.3,0]})});
   return P}
 function treeObj(c1,c2,s,trunk){const g=new THREE.Group(),k=Math.floor(Math.random()*999);
-  treeParts({s,a:Math.random()*6,c:c1,c2,tc:trunk||'#7a5233',k}).forEach(q=>g.add(mesh(TG[q.g],tmat(q.c),q.p,q.s,q.r)));return g}
+  treeParts({s,a:Math.random()*6,c:c1,c2,tc:trunk||'#7a5233',k}).forEach(q=>g.add(mesh(TG[q.g],pmat(q.g,q.c),q.p,q.s,q.r)));return g}
 function pineObj(s){const g=new THREE.Group();treeParts({pine:1,snow:1,s,a:Math.random()*6,tc:'#6a4529',k:Math.floor(Math.random()*999)}).forEach(q=>g.add(mesh(TG[q.g],tmat(q.c),q.p,q.s,q.r)));return g}
 function groundTex(a,b,fog){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
   let gr=x.createRadialGradient(256,256,0,256,256,256);gr.addColorStop(0,b);gr.addColorStop(.3,a);gr.addColorStop(.72,a);gr.addColorStop(1,fog);x.fillStyle=gr;x.fillRect(0,0,512,512);
@@ -1143,7 +1161,7 @@ inst(GEO.sph,lam('#ffffff'),flow,(o,t)=>{o.position.set(t.x,.08,t.y);o.scale.set
 inst(GEO.sph,lam('#fff6c8'),flow.map(f=>({x:f.x,y:f.y})),(o,t)=>{o.position.set(t.x,.12,t.y);o.scale.setScalar(.035)});
 {const parts={};[...trees.map((t,i)=>({s:t.s,a:hash(i,41)*6.3,c:t.c,c2:t.c2,tc:t.tc,k:i+1,x:t.x,y:t.y})),...snowT.map((t,i)=>({pine:1,snow:1,s:t.s,a:hash(i,43)*6.3,tc:'#6a4529',k:i+500,x:t.x,y:t.y}))]
   .forEach(t=>treeParts(t).forEach(q=>(parts[q.g]=parts[q.g]||[]).push({x:t.x+q.p[0],y:q.p[1],z:t.y+q.p[2],sc:q.s,r:q.r,c:q.c})));
-  for(const k in parts)inst(TG[k],tmat('#ffffff'),parts[k],(o,t)=>{o.position.set(t.x,t.y,t.z);o.scale.set(t.sc[0],t.sc[1],t.sc[2]);o.rotation.set(t.r[0],t.r[1],t.r[2])})}
+  for(const k in parts)inst(TG[k],pmat(k,'#ffffff'),parts[k],(o,t)=>{o.position.set(t.x,t.y,t.z);o.scale.set(t.sc[0],t.sc[1],t.sc[2]);o.rotation.set(t.r[0],t.r[1],t.r[2])})}
 inst(GEO.rock,lam('#ffffff'),rocks,(o,t)=>{o.position.set(t.x,.1*t.s,t.y);o.scale.set(.38*t.s,.3*t.s,.34*t.s);o.rotation.y=t.s*7});
 /* --- cielo con degradado y nubes --- */
 const SKYT=new THREE.Color('#5ab5f0'),SKYH=new THREE.Color('#d9f2fc'),NSKYT=new THREE.Color('#0b1338'),NSKYH=new THREE.Color('#2f4680');
@@ -1160,8 +1178,7 @@ const blob=r=>mesh(GEO.circ,shadowMat,[0,.012,0],r,[-Math.PI/2,0,0]);
 function bushObj(c){const g=new THREE.Group(),b=BIOS[bio[c.y*MW+c.x]],k=c.gold?['#d9a400','#ffd23f']:b.t==='h'?['#3f8f6a','#6cb894']:[b.tr[0],b.tr[1]],inner=new THREE.Group(),sd=c.x*31+c.y*7;
   /* arbusto frondoso: muchos grupos pequeños de hojas facetados, hojitas que asoman y bayas (o destellos si es dorado) */
   [[-.2,.15,.06,.19],[.21,.14,-.02,.18],[0,.27,0,.22],[-.09,.18,.21,.16],[.14,.2,.19,.15],[.05,.13,-.21,.17],[-.17,.3,-.1,.14],[.16,.32,-.08,.13],[-.02,.4,.08,.13],[.24,.26,.12,.12],[-.26,.25,.12,.12]].forEach(([x,y,z,r],i)=>
-    inner.add(mesh(TG.leaf,tmat(shade(y>.25?k[1]:k[0],sd+i)),[x,y,z],[r,r*.85,r],[0,i*1.7,0])));
-  for(let i=0;i<14;i++){const a=i*.45+hash(sd,i)*.4,rr=.12+hash(i,sd)*.18,h=.09+hash(i,sd+1)*.07;inner.add(mesh(GEO.cone,lam(shade(k[1],sd+i+40)),[Math.cos(a)*rr,.3+hash(sd+i,3)*.16,Math.sin(a)*rr],[.022,h,.008],[Math.sin(a)*.6,a,-Math.cos(a)*.6]))}
+    {const cc=shade(y>.25?k[1]:k[0],sd+i);inner.add(mesh(TG.core,tmat('#'+new THREE.Color(cc).multiplyScalar(.55).getHexString()),[x,y,z],[r*.8,r*.68,r*.8],[0,i*1.7,0]));inner.add(mesh(TG.cards,cmat(cc),[x,y,z],[r*1.05,r*.92,r*1.05],[0,i*1.7,0]))});
   const bc=c.gold?'#fff6b0':['#ff4d6d','#7b5cff','#ff9f1c','#ffffff'][Math.floor(hash(sd,5)*4)];
   for(let i=0;i<6;i++){const a=i*1.1+hash(sd,i+9)*.6;inner.add(mesh(GEO.sph,mat(bc),[Math.cos(a)*.25,.18+hash(i,sd+4)*.2,Math.sin(a)*.25+.03],.03))}
   inner.scale.setScalar(1.25);g.add(inner,blob(.5));
