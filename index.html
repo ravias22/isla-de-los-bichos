@@ -1133,8 +1133,14 @@ function starTex(){const c=document.createElement('canvas');c.width=c.height=64;
 const STAR_T=starTex();
 const shadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false});
 const blob=r=>mesh(GEO.circ,shadowMat,[0,.012,0],r,[-Math.PI/2,0,0]);
-function bushObj(c){const g=new THREE.Group(),b=BIOS[bio[c.y*MW+c.x]],k=c.gold?['#d9a400','#ffd23f']:[b.bl[0],b.tall],inner=new THREE.Group();
-  inner.add(mesh(GEO.sph,mat(k[0]),[-.18,.2,0],.22),mesh(GEO.sph,mat(k[0]),[.18,.2,0],.22),mesh(GEO.sph,mat(k[1]),[0,.32,0],.27));g.add(inner,blob(.38));
+function bushObj(c){const g=new THREE.Group(),b=BIOS[bio[c.y*MW+c.x]],k=c.gold?['#d9a400','#ffd23f']:b.t==='h'?['#3f8f6a','#6cb894']:[b.tr[0],b.tr[1]],inner=new THREE.Group(),sd=c.x*31+c.y*7;
+  /* arbusto frondoso: muchos grupos pequeños de hojas facetados, hojitas que asoman y bayas (o destellos si es dorado) */
+  [[-.2,.15,.06,.19],[.21,.14,-.02,.18],[0,.27,0,.22],[-.09,.18,.21,.16],[.14,.2,.19,.15],[.05,.13,-.21,.17],[-.17,.3,-.1,.14],[.16,.32,-.08,.13],[-.02,.4,.08,.13],[.24,.26,.12,.12],[-.26,.25,.12,.12]].forEach(([x,y,z,r],i)=>
+    inner.add(mesh(TG.leaf,tmat(shade(y>.25?k[1]:k[0],sd+i)),[x,y,z],[r,r*.85,r],[0,i*1.7,0])));
+  for(let i=0;i<14;i++){const a=i*.45+hash(sd,i)*.4,rr=.12+hash(i,sd)*.18,h=.09+hash(i,sd+1)*.07;inner.add(mesh(GEO.cone,lam(shade(k[1],sd+i+40)),[Math.cos(a)*rr,.3+hash(sd+i,3)*.16,Math.sin(a)*rr],[.022,h,.008],[Math.sin(a)*.6,a,-Math.cos(a)*.6]))}
+  const bc=c.gold?'#fff6b0':['#ff4d6d','#7b5cff','#ff9f1c','#ffffff'][Math.floor(hash(sd,5)*4)];
+  for(let i=0;i<6;i++){const a=i*1.1+hash(sd,i+9)*.6;inner.add(mesh(GEO.sph,mat(bc),[Math.cos(a)*.25,.18+hash(i,sd+4)*.2,Math.sin(a)*.25+.03],.03))}
+  inner.scale.setScalar(1.25);g.add(inner,blob(.5));
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:STAR_T,color:c.gold?'#fff3a0':'#ffffff',transparent:true,fog:false}));sp.scale.setScalar(.3);sp.position.y=.85;g.add(sp);
   g.position.set(c.x,0,c.y);g.userData={inner,sp};scene.add(g);return g}
 const girl=girlGroup();girl.add(blob(.28));scene.add(girl);
@@ -1482,7 +1488,7 @@ const MPROB=[['+','🍐','Pupi tiene {a} peras. Le dan {b} más.','Ahora tiene {
  ['-','🎈','Pupi tiene {a} globos. {b} se van al cielo.','Le quedan {r} globos.','¿Cuántos globos le quedan?'],
  ['-','🍓','En el plato hay {a} fresas. Pupi se come {b}.','Ahora hay {r} fresas.','¿Cuántas fresas quedan?']];
 const MEMO=['🍎','⭐','🍓','🐟','🌸','🎈','🐞','🍪'];
-const MTXT={1:'sumas y restas hasta 10 con dibujos',2:'sumas y restas hasta 10 sin dibujos, huecos y problemas',3:'sumas y restas hasta 20, dobles, huecos y problemas',4:'hasta 20 pasando la decena (8 + 5, 13 − 6), tres números y problemas',5:'decenas y números hasta 60 (30 + 20, 34 + 5), tres números y problemas'};
+const MTXT={1:'sumas y restas hasta 10 con dibujos',2:'sumas y restas hasta 10 sin dibujos, huecos (4 + ? = 7, 9 − ? = 5) y problemas',3:'sumas y restas hasta 20, dobles, huecos y problemas',4:'hasta 20 pasando la decena (8 + 5, 13 − 6), tres números y problemas',5:'decenas y números hasta 60 (30 + 20, 34 + 5), tres números y problemas'};
 function MT(){return S.mt||(S.mt={ok:0,bad:0,b:0,w:0,lv:1,pr:0})}
 function mtLevel(){return S.mtl&&S.mtl!=='auto'?+S.mtl:MT().lv}
 function mtRecord(first,prob,soft){const m=MT();if(soft){m.ok++;m.b=0;m.w=0;return}if(first){m.ok++;m.b++;m.w=0;if(prob)m.pr=(m.pr||0)+1;if(m.b>=6&&m.lv<5){m.lv++;m.b=0;queueMsg('¡Has subido de nivel en matemáticas!')}}
@@ -1490,7 +1496,7 @@ function mtRecord(first,prob,soft){const m=MT();if(soft){m.ok++;m.b=0;m.w=0;retu
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const mvis=(e,a,b,op)=>`<div class="mvis">${Array.from({length:a},(_,i)=>`<i class="${op==='-'&&i>=a-b?'x':''}">${e}</i>`).join('')}${op==='+'?`<b>+</b>${Array.from({length:b},()=>`<i>${e}</i>`).join('')}`:''}</div>`;
 function makeMath(){const L=Math.min(5,mtLevel()),e=pick(MEMO);
-  const kinds=L===1?['+','-']:L===2?['+','-','h','p']:L===3?['+','-','h','p','d']:L===4?['+','-','h','p','3']:['T','u','-','h','p','3'];const k=pick(kinds);
+  const kinds=L===1?['+','-']:L===2?['+','-','-','h','hr','p']:L===3?['+','-','-','h','hr','p','d']:L===4?['+','-','-','h','hr','p','3']:['T','u','-','-','h','hr','p','3'];const k=pick(kinds);
   const sign=o=>o==='+'?'+':'−',word=o=>o==='+'?'más':'menos',gap='<span class="gap">?</span>';
   if(k==='p'){const t=pick(MPROB),op=t[0],pm=[0,10,10,15,20,30][L];let a,b;
     if(op==='+'){a=rint(2,pm-2);b=rint(2,Math.min(pm-a,9))}else{a=rint(4,pm);b=rint(2,Math.min(a-1,9))}
@@ -1498,6 +1504,8 @@ function makeMath(){const L=Math.min(5,mtLevel()),e=pick(MEMO);
     return{m:'mates',prob:true,kind:'p',op,a,b,r,e:t[1],ask:'Lee el problema.',say:`${f(t[2])} ${t[4]}`,ch:`<div class="frase mp">${f(t[2])} ${t[3].replace('{r}',gap)}</div>`,vis:a<=10&&b<=10}}
   if(k==='h'){const mx=[0,10,10,20,20,30][L],r=rint(4,mx),a=rint(1,r-1),b=r-a;
     return{m:'mates',prob:false,kind:'h',op:'+',a,b,r:b,e,full:`${a} más ${b} son ${r}`,ask:'¿Cuánto falta?',say:`${a} más cuánto son ${r}?`,ch:`<div class="mq">${a} + ${gap} = ${r}</div>`,vis:r<=10}}
+  if(k==='hr'){const mx=[0,10,10,20,20,30][L],a=rint(4,mx),b=rint(1,Math.min(a-1,L>=5?20:9)),r=a-b;
+    return{m:'mates',prob:false,kind:'hr',op:'-',a,b,r:b,e,full:`${a} menos ${b} son ${r}`,ask:'¿Cuánto hay que quitar?',say:`${a} menos cuánto son ${r}?`,ch:`<div class="mq">${a} − ${gap} = ${r}</div>`,vis:false,res:r}}
   if(k==='3'){const mx=L>=5?20:15;let a,b,c;do{a=rint(1,7);b=rint(1,7);c=rint(1,7)}while(a+b+c>mx);const r=a+b+c;
     return{m:'mates',prob:false,kind:'3',op:'+',a,b,c,r,e,full:`${a} más ${b} más ${c} son ${r}`,ask:'Suma los tres números.',say:`¿Cuánto es ${a} más ${b} más ${c}?`,ch:`<div class="mq">${a} + ${b} + ${c} = ${gap}</div>`,vis:false}}
   let op='+',a,b;
@@ -1513,7 +1521,7 @@ function numOpts(r){const s=new Set([r]);const c=shuffle([r-1,r+1,r-2,r+2,r+3,r-
 function mathQ(){const q=makeMath();Object.assign(q,{tries:0,pos:0,done:false});E.q=q;
   $('#ask').innerHTML=q.ask+askBtns();$('#chal').innerHTML=q.ch+`<div class="opts nums">${numOpts(q.r).map(n=>`<button class="opt num" data-ok="${n===q.r?1:0}">${n}</button>`).join('')}</div>`;
   $('#esheet').scrollTop=0;say(q.say,.92)}
-function mathHint(q){q.hinted=true;if(q.kind==='h'||q.kind==='3'||q.a>10){say(q.kind==='h'?`Empieza en ${q.a} y cuenta con los dedos hasta llegar a ${q.a+q.r}.`:q.kind==='3'?`Primero suma ${q.a} más ${q.b}. Luego suma ${q.c}.`:q.op==='+'?`Empieza en ${q.a} y cuenta ${q.b} más.`:`Empieza en ${q.a} y cuenta ${q.b} hacia atrás.`,.8);if(q.kind!=='h'||!q.vis){$('#res').innerHTML='<p class="fb">¡Cuenta con los dedos!</p>';return}}if(q.vis&&!encEl.querySelector('#chal .mvis')){const d=document.createElement('div');d.innerHTML=mvis(q.e,q.a,q.b,q.op);encEl.querySelector('#chal').insertBefore(d.firstChild,encEl.querySelector('#chal .opts'))}
+function mathHint(q){q.hinted=true;if(q.kind==='h'||q.kind==='hr'||q.kind==='3'||q.a>10){say(q.kind==='hr'?`Empieza en ${q.a} y cuenta hacia atrás hasta llegar a ${q.res}. ¿Cuántos has contado?`:q.kind==='h'?`Empieza en ${q.a} y cuenta con los dedos hasta llegar a ${q.a+q.r}.`:q.kind==='3'?`Primero suma ${q.a} más ${q.b}. Luego suma ${q.c}.`:q.op==='+'?`Empieza en ${q.a} y cuenta ${q.b} más.`:`Empieza en ${q.a} y cuenta ${q.b} hacia atrás.`,.8);if(q.kind!=='h'||!q.vis){$('#res').innerHTML='<p class="fb">¡Cuenta con los dedos!</p>';return}}if(q.vis&&!encEl.querySelector('#chal .mvis')){const d=document.createElement('div');d.innerHTML=mvis(q.e,q.a,q.b,q.op);encEl.querySelector('#chal').insertBefore(d.firstChild,encEl.querySelector('#chal .opts'))}
   say(q.op==='+'?`Cuenta todos los dibujos: ${q.a} y ${q.b} más.`:`Tienes ${q.a}. Quita ${q.b} y cuenta los que quedan.`,.8);$('#res').innerHTML='<p class="fb">¡Cuenta con los dedos!</p>'}
 const mathSay=q=>q.full||`${q.a} ${q.op==='+'?'más':'menos'} ${q.b} son ${q.r}`;
 /* ===================== MISIONES Y MEDALLAS ===================== */
