@@ -698,6 +698,18 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const APP='peques';
 const b64e=t=>{const u=new TextEncoder().encode(t);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64d=c=>{c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const b=atob(c),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)};
+const u8e=u=>{let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const u8d=c=>{c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const b=atob(c),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const pipeZ=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+/* código corto: «z.» + JSON comprimido (si el navegador no sabe comprimir, se usa el código largo) */
+async function progShort(){const o=Object.assign({},S,{app:APP});delete o.ses;const j=JSON.stringify(o);
+  try{if(window.CompressionStream)return 'z.'+u8e(await pipeZ(new TextEncoder().encode(j),CompressionStream))}catch(e){}return b64e(j)}
+let SHORT=null;function prepShort(){SHORT=null;progShort().then(c=>{SHORT=c;const t=$('#p-code');if(t&&view==='panel')t.value=c})}
+function progURL(c){return location.origin+location.pathname+'?p='+c}
+async function unzipCode(c){c=c.replace(/\s+/g,'');if(!c.startsWith('z.'))return c;if(!window.DecompressionStream)throw new Error('viejo');
+  const u=await pipeZ(u8d(c.slice(2)),DecompressionStream);return u8e(u)}
+async function parseProgA(txt){txt=String(txt||'');const m=txt.match(/[?&#](?:p|progreso)=(z\.[A-Za-z0-9_\-]+)/)||txt.replace(/\s+/g,'').match(/(z\.[A-Za-z0-9_\-]{16,})/);
+  if(m){let c;try{c=await unzipCode(m[1])}catch(e){throw new Error(e.message==='viejo'?'viejo':'formato')}return parseProg(c)}return parseProg(txt)}
 function progCode(){const o=Object.assign({},S,{app:APP});delete o.ses;return b64e(JSON.stringify(o))}
 function progLink(){return location.origin+location.pathname+'#progreso='+progCode()}
 function parseProg(txt){txt=String(txt||'');const m=txt.match(/progreso=([A-Za-z0-9_\-+\/=%]+)/);let c=m?decodeURIComponent(m[1]):'';
@@ -705,7 +717,7 @@ function parseProg(txt){txt=String(txt||'');const m=txt.match(/progreso=([A-Za-z
   if(!c)throw new Error('vacio');let o;try{o=JSON.parse(b64d(c.replace(/\s+/g,'')))}catch(e){throw new Error('formato')}
   if(!o||typeof o!=='object'||!o.caught)throw new Error('formato');
   const app=o.app||(o.dif!=null&&o.mates==null?'peques':'lectura');if(app!==APP)throw new Error(app);return o}
-function progErr(e){const k=e&&e.message;return k==='peques'?'Ese código es de la versión Peques. Ábrelo en la isla de Peques.':k==='lectura'?'Ese código es de la versión de lectura. Ábrelo en la isla de lectura.':k==='vacio'?'Pega primero el enlace o el código.':'Ese código no es válido. Comprueba que lo has copiado entero.'}
+function progErr(e){const k=e&&e.message;return k==='viejo'?'Este dispositivo no puede abrir el código corto. Actualiza el sistema o usa «Copiar código» en el otro dispositivo.':k==='peques'?'Ese código es de la versión Peques. Ábrelo en la isla de Peques.':k==='lectura'?'Ese código es de la versión de lectura. Ábrelo en la isla de lectura.':k==='vacio'?'Pega primero el enlace o el código.':'Ese código no es válido. Comprueba que lo has copiado entero.'}
 function loadProg(o){S=Object.assign(clone(D0),o);delete S.app;fixState();save();applyAll()}
 function copyText(t,el,b){const ok=()=>{b.textContent='¡Copiado!'},fb=()=>{try{el.focus();el.setSelectionRange(0,el.value.length);document.execCommand('copy')?ok():b.textContent='Mantén pulsado y copia'}catch(e){b.textContent='Mantén pulsado y copia'}};
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
@@ -715,8 +727,8 @@ function importAsk(o){IMP=o;const it=document.getElementById('intro');if(it)it.h
   ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
   <p>Este enlace trae un progreso con <b>${nB(o)} bichos</b> y <b>★ ${o.stars||0}</b>.</p><p>En este dispositivo ahora hay ${nB(S)} bichos y ★ ${S.stars||0}. Si lo cargas, se sustituye.</p>
   <div class="row3"><button class="btn2" id="imp-yes">Sí, cargarlo</button><button class="btn2 light" id="o-x2">No, dejar el de aquí</button></div></div>`}
-setTimeout(()=>{if(!/progreso=/.test(location.hash))return;const h=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  try{importAsk(parseProg(h))}catch(e){const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div><p>${progErr(e)}</p></div>`}},600);
+setTimeout(async()=>{const h=location.search+location.hash;if(!/[?&#](p|progreso)=/.test(h))return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  try{importAsk(await parseProgA(h))}catch(e){const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div><p>${progErr(e)}</p></div>`}},600);
 function save(){S.u=Date.now();saveLocal();clearTimeout(cloudT);cloudT=setTimeout(pushCloud,4000)}
 async function pushCloud(){if(!CDB)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;cloudDirty=false;
   try{await CDB.set({s:JSON.stringify(S),u:S.u});cloudState='cloud'}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CDB=null,cloudState='local'}
@@ -1559,7 +1571,7 @@ function medalList(){const L=[],n=BASE.filter(w=>S.caught[w.word]).length;
   L.push({id:'EV',n:'Un bicho ha crecido',ic:'👑',ok:Object.keys(S.xp).some(k=>stageOf(k)>1)});return L}
 
 /* ===================== ZONA DE PADRES (PEQUES) ===================== */
-function panel(msg){view='panel';ov.hidden=false;const st=Object.values(S.cs),tot=st.reduce((a,s)=>a+s.ok+s.bad,0),ok=st.reduce((a,s)=>a+s.ok,0);
+function panel(msg){prepShort();view='panel';ov.hidden=false;const st=Object.values(S.cs),tot=st.reduce((a,s)=>a+s.ok+s.bad,0),ok=st.reduce((a,s)=>a+s.ok,0);
   const tday=Math.round((S.time[today()]||0)/60),tall=Math.round(Object.values(S.time).reduce((a,b)=>a+b,0)/60),n=BASE.filter(w=>S.caught[w.word]).length;
   const LV=['','Fácil','Media','Difícil'];
   ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Zona de padres</h2><button class="chip light" id="o-x">✕</button></div>${msg?`<p class="atk">${msg}</p>`:''}
@@ -1573,7 +1585,7 @@ function panel(msg){view='panel';ov.hidden=false;const st=Object.values(S.cs),to
   <h3>Guardado</h3><p>${cloudState==='cloud'?'El progreso se guarda en tu cuenta de Claude y en este dispositivo.':'El progreso se guarda solo en este dispositivo. Guarda una copia con este código.'}</p>
   <h3>Pasar el progreso a otro dispositivo</h3><p>Toca «Enviar enlace» y mándatelo por WhatsApp, correo o Notas. En el otro iPhone o iPad, abre el enlace con Safari y confirma. Si usas el icono de la pantalla de inicio, se abrirá con el progreso cargado.</p>
   <div class="row3"><button class="btn2" id="p-share">Enviar enlace</button><button class="btn2" id="p-copy">Copiar código</button></div>
-  <textarea id="p-code" readonly>${progCode()}</textarea>
+  <textarea id="p-code" readonly>${SHORT||progCode()}</textarea>
   <p>Para cargar un progreso, pega aquí el enlace o el código:</p><textarea id="p-paste" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea><div class="row3"><button class="btn2" id="p-load">Cargar progreso</button></div>
   <h3>Empezar de cero</h3><div class="row3"><button class="btn2 red" id="p-reset">Borrar todo el progreso</button><span id="p-reset-c"></span></div></div>`}
 
@@ -1689,10 +1701,10 @@ ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-f
   if(b.dataset.buy)return buyHome(b.dataset.buy);
   if(b.dataset.hs){tone(880,0,.08);return say(b.dataset.hs)}
   if(id==='p-copy'){copyText($('#p-code').value,$('#p-code'),b);return}
-  if(id==='p-share'){const url=progLink();if(navigator.share){navigator.share({title:'Progreso de La isla de los bichos',text:'Abre este enlace en Safari para cargar el progreso:',url}).catch(()=>{})}else copyText(url,$('#p-code'),b);return}
+  if(id==='p-share'){const url=progURL(SHORT||progCode());if(navigator.share){navigator.share({title:'Progreso de La isla de los bichos',url}).catch(()=>{})}else copyText(url,$('#p-code'),b);return}
   if(id==='imp-yes'){if(IMP){loadProg(IMP);IMP=null;closeOv();tip('¡Progreso cargado!',3000)}return}
   if(id==='o-x2'){IMP=null;closeOv();return}
-  if(id==='p-load'){try{const o=parseProg($('#p-paste').value);loadProg(o);panel('Progreso cargado correctamente: '+nB(o)+' bichos.')}catch(err){panel(progErr(err))}return}
+  if(id==='p-load'){parseProgA($('#p-paste').value).then(o=>{loadProg(o);panel('Progreso cargado correctamente: '+nB(o)+' bichos.')},err=>panel(progErr(err)));return}
   if(id==='p-reset'){$('#p-reset-c').innerHTML='<button class="btn2 red" id="p-reset2">Sí, borrar todo</button>';return}
   if(id==='p-reset2'){const keep={mode:S.mode,mute:S.mute,limit:S.limit,dif:S.dif,cats:S.cats,home:S.home,seen:true};S=Object.assign(clone(D0),keep);save();applyAll();C.length=0;refill();return panel('Progreso borrado.')}
   if(b.classList.contains('tile'))return tileE(b);
