@@ -543,6 +543,12 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* ===== Arrastrar, casa de Pupi, informe, reloj y euros ===== */
 #chal .tile{touch-action:none}
+.tform{display:flex;gap:10px;align-items:stretch;margin:4px 0 6px}
+.tin{flex:1;min-width:0;font:800 clamp(30px,8.5vw,46px)/1.1 var(--read);text-transform:inherit;letter-spacing:.06em;text-align:center;padding:8px 10px;border:var(--bw,3px) solid var(--line,#2a2140);border-radius:18px;background:var(--sunk);color:var(--text)}
+.lig .tin{font-family:"Playwrite ES",cursive;font-weight:400;text-transform:none;letter-spacing:0}
+.tin:focus{outline:4px solid var(--sun,#ffd23f);outline-offset:1px}.tin.ok{border-color:#2e9d4f;color:#2e9d4f}
+.tok{min-width:72px;font-size:30px;border-radius:18px;background:#36b866}
+.tlen{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}.tlen i{width:22px;height:6px;border-radius:3px;background:light-dark(#d6d0e2,#4a4466)}.tlen i.on{background:var(--orange,#ff8a3d)}
 .drag-ghost{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .tile.dragging{opacity:.35}
 .slot.drop{outline:4px dashed var(--sun,#ffd23f);outline-offset:2px;animation:bob 1s ease-in-out infinite}
@@ -702,6 +708,29 @@ function fixState(){for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep
 fixState();
 let CDB=null,cloudBusy=false,cloudDirty=false,cloudT,cloudState='local';
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ===== Pasar el progreso a otro dispositivo (código o enlace) ===== */
+const APP='lectura';
+const b64e=t=>{const u=new TextEncoder().encode(t);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=c=>{c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const b=atob(c),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)};
+function progCode(){const o=Object.assign({},S,{app:APP});delete o.ses;return b64e(JSON.stringify(o))}
+function progLink(){return location.origin+location.pathname+'#progreso='+progCode()}
+function parseProg(txt){txt=String(txt||'');const m=txt.match(/progreso=([A-Za-z0-9_\-+\/=%]+)/);let c=m?decodeURIComponent(m[1]):'';
+  if(!c){const runs=txt.replace(/\s+/g,'').match(/[A-Za-z0-9_\-+\/=]{24,}/g)||[];c=runs.sort((a,b)=>b.length-a.length)[0]||''}
+  if(!c)throw new Error('vacio');let o;try{o=JSON.parse(b64d(c.replace(/\s+/g,'')))}catch(e){throw new Error('formato')}
+  if(!o||typeof o!=='object'||!o.caught)throw new Error('formato');
+  const app=o.app||(o.dif!=null&&o.mates==null?'peques':'lectura');if(app!==APP)throw new Error(app);return o}
+function progErr(e){const k=e&&e.message;return k==='peques'?'Ese código es de la versión Peques. Ábrelo en la isla de Peques.':k==='lectura'?'Ese código es de la versión de lectura. Ábrelo en la isla de lectura.':k==='vacio'?'Pega primero el enlace o el código.':'Ese código no es válido. Comprueba que lo has copiado entero.'}
+function loadProg(o){S=Object.assign(clone(D0),o);delete S.app;fixState();save();applyAll()}
+function copyText(t,el,b){const ok=()=>{b.textContent='¡Copiado!'},fb=()=>{try{el.focus();el.setSelectionRange(0,el.value.length);document.execCommand('copy')?ok():b.textContent='Mantén pulsado y copia'}catch(e){b.textContent='Mantén pulsado y copia'}};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+function nB(o){return Object.keys(o.caught||{}).filter(k=>o.caught[k]).length}
+let IMP=null;
+function importAsk(o){IMP=o;const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;
+  ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
+  <p>Este enlace trae un progreso con <b>${nB(o)} bichos</b> y <b>★ ${o.stars||0}</b>.</p><p>En este dispositivo ahora hay ${nB(S)} bichos y ★ ${S.stars||0}. Si lo cargas, se sustituye.</p>
+  <div class="row3"><button class="btn2" id="imp-yes">Sí, cargarlo</button><button class="btn2 light" id="o-x2">No, dejar el de aquí</button></div></div>`}
+setTimeout(()=>{if(!/progreso=/.test(location.hash))return;const h=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{importAsk(parseProg(h))}catch(e){const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div><p>${progErr(e)}</p></div>`}},600);
 function save(){S.u=Date.now();saveLocal();clearTimeout(cloudT);cloudT=setTimeout(pushCloud,4000)}
 async function pushCloud(){if(!CDB)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;cloudDirty=false;
   try{await CDB.set({s:JSON.stringify(S),u:S.u});cloudState='cloud'}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CDB=null,cloudState='local'}
@@ -1288,7 +1317,7 @@ function letterOpts(w){const T=w.L,bad=new Set([T,'H',...(CONF[T]||'')]),rest=w.
   const c=LET.filter(l=>!bad.has(l)&&!forms.has(l.toLowerCase()+rest));return shuffle([T,...shuffle(c).slice(0,2)])}
 function spellExtra(w){const inW=new Set([...plain(w.word)].map(c=>c.toUpperCase())),bad=new Set(['H','W']);inW.forEach(c=>(CONF[c]||'').split('').forEach(x=>bad.add(x)));
   return shuffle(LET.filter(l=>!inW.has(l)&&!bad.has(l))).slice(0,2).map(l=>l.toLowerCase())}
-function modesFor(w,reto){if(reto)return w.syl.length>1?['pic2word','word2pic','build']:['pic2word','word2pic'];const m=['pic2word','word2pic'];if(ANIM.has(w.word)&&!w.e.includes('‍'))m.push('accion');if(!S.mute)m.push('listen');if(w.syl.length>1)m.push('build');if(S.tier>=2||w.tier>=2){if(w.L!=='H')m.push('missing');if(w.word.length<=6&&!w.e.includes('‍'))m.push('spell')}if(S.frases)m.push('frase','frase');return m}
+function modesFor(w,reto){if(reto)return w.syl.length>1?['pic2word','word2pic','build']:['pic2word','word2pic'];const m=['pic2word','word2pic'];if(ANIM.has(w.word)&&!w.e.includes('‍'))m.push('accion');if(!S.mute)m.push('listen');if(w.syl.length>1)m.push('build');if(S.tier>=2||w.tier>=2){if(w.L!=='H')m.push('missing');if(w.word.length<=6&&!w.e.includes('‍'))m.push('spell')}if(!w.e.includes('‍')&&w.word.length<=(S.tier>=2?8:5))m.push('type');if(S.frases)m.push('frase','frase');return m}
 
 
 /* ===================== COMBATE 3D A PANTALLA COMPLETA ===================== */
@@ -1402,6 +1431,8 @@ function newQ(){if(!E)return;E.phase='question';$('#res').innerHTML='';$('#eshee
     ch=`<div class="pic small">${pic(w)}</div><div class="slots">${w.syl.map(()=>'<span class="slot"></span>').join('')}</div><div class="opts">${shuffle([...w.syl,d]).map(s=>`<button class="opt tile" data-s="${s}">${s}</button>`).join('')}</div>`}
   else if(m==='spell'){q.ask='Arrastra las letras y escribe la palabra.';q.seq=[...w.word];
     ch=`<div class="pic small">${pic(w)}</div><div class="slots">${q.seq.map(()=>'<span class="slot sm"></span>').join('')}</div><div class="opts tilesL">${shuffle([...q.seq,...spellExtra(w)]).map(s=>`<button class="opt tile" data-s="${s}">${s}</button>`).join('')}</div>`}
+  else if(m==='type'){q.ask='Mira el dibujo y escribe su nombre con el teclado.';
+    ch=`<div class="pic small">${pic(w)}</div><form class="tform" autocomplete="off" onsubmit="return false"><input class="tin" id="t-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="${S.mode==='up'?'characters':'none'}" spellcheck="false" enterkeyhint="done" maxlength="16" aria-label="Escribe la palabra"><button type="submit" class="btn2 tok" id="t-ok" aria-label="Comprobar">✓</button></form><div class="tlen" aria-hidden="true">${[...w.word].map(()=>'<i></i>').join('')}</div>`}
   else if(m==='accion'){const a=accionQ(w);q.w2=a.w2;useWord(a.w2);q.sent=a.sent;q.ask='Lee la frase y toca su dibujo.';
     ch=`<div class="frase">${q.sent[0].toUpperCase()+q.sent.slice(1)}.</div><div class="opts">${a.opts.map(([x,y,ok])=>`<button class="opt pair" data-ok="${ok}" aria-label="dibujo">${pic(x)}${pic(y)}</button>`).join('')}</div>`}
   else if(m==='listen'){q.ask='Escucha y toca la palabra.';q.say=w.word;ch=`<button class="lis" aria-label="Escuchar otra vez">🔊</button><div class="opts words">${optBtns(shuffle([w,...distract(w,2)]),w)}</div>`}
@@ -1428,6 +1459,21 @@ function escape(b){const q=E.q;q.done=true;boo();streak=0;if(q.reto)retoRes(fals
   if(q.seq){encEl.querySelectorAll('#chal .slot').forEach((s,i)=>{s.textContent=q.seq[i]})}
   $('#res').innerHTML=`<p class="fb">${q.reto?'¡Era una palabra reto, de las difíciles! ':'¡Oh, no! Se ha escapado. '}Era «${q.m==='build'?q.w.syl.join('-'):qText(q)}».</p>`;setTimeout(()=>say(q.m==='mates'?`Era ${q.r}. ${mathSay(q)}`:`Era ${qText(q)}`,.8),200);
   setTimeout(()=>{if(!E)return;$('#esheet').classList.add('off');releaseFoe(false)},2300)}
+/* escribir con el teclado: se acepta sin tilde (y se enseña cómo va); la ñ sí cuenta */
+const sinTilde=t=>t.normalize('NFD').replace(/[\u0300\u0301\u0308]/g,'').normalize('NFC');
+function typeE(){const q=E&&E.q;if(!q||q.done||ENC.busy||!E||E.phase!=='question'||q.m!=='type')return;const inp=$('#t-in');if(!inp)return;
+  const v=inp.value.trim().toLowerCase().replace(/\s+/g,' '),w=q.w.word.toLowerCase();if(!v){inp.focus();return}
+  if(v===w||sinTilde(v)===sinTilde(w)){const tl=v!==w;inp.value=q.w.word;inp.classList.add('ok');inp.disabled=true;inp.blur();$('#res').innerHTML='';good(null);
+    if(tl&&!$('#res').innerHTML)$('#res').innerHTML=`<p class="fb win">¡Muy bien! Se escribe «${q.w.word}», con tilde.</p>`;return}
+  q.tries++;if(q.tries>=2){inp.disabled=true;inp.blur();inp.value=q.w.word;return escape($('#t-ok'))}
+  let k=0;while(k<v.length&&k<w.length&&v[k]===w[k])k++;
+  $('#res').innerHTML=`<p class="fb">¡Casi! ${k?`Empieza bien: «${q.w.word.slice(0,k)}…». `:''}Mira las letras y prueba otra vez.</p>`;say('¡Casi! Prueba otra vez.');
+  inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');tone(240,0,.15,'sine',.1);inp.focus()}
+encEl.addEventListener('submit',e=>{e.preventDefault();typeE()});
+encEl.addEventListener('input',e=>{if(e.target.id!=='t-in')return;const n=[...e.target.value.trim()].length;encEl.querySelectorAll('.tlen i').forEach((x,i)=>x.classList.toggle('on',i<n))});
+/* con el teclado abierto, la hoja de la pregunta sube para que se vea */
+if(window.visualViewport){const vv=visualViewport,fit=()=>{const es=$('#esheet');if(!es)return;const f=document.activeElement&&document.activeElement.id==='t-in',kb=f?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+  es.style.bottom=kb>40?(kb+8)+'px':'';es.style.maxHeight=kb>40?Math.max(160,vv.height-24)+'px':''};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);document.addEventListener('focusin',()=>setTimeout(fit,300));document.addEventListener('focusout',()=>setTimeout(fit,100))}
 function answerE(b,ok){const q=E&&E.q;if(!q||q.done||ENC.busy||b.disabled||E.phase!=='question')return;if(ok)return good(b);escape(b)}
 function tileE(b){const q=E&&E.q;if(!q||q.done||ENC.busy||b.disabled||E.phase!=='question')return;
   if(b.dataset.s===q.seq[q.pos]){const sl=encEl.querySelectorAll('#chal .slot')[q.pos];sl.textContent=b.dataset.s;sl.classList.add('fill');b.classList.add('used');b.disabled=true;b.classList.remove('hintme');q.pos++;tone(500+q.pos*90,0,.12);
@@ -1438,7 +1484,7 @@ function tileE(b){const q=E&&E.q;if(!q||q.done||ENC.busy||b.disabled||E.phase!==
 function good(b){const q=E.q;q.done=true;E.phase='seal';if(b)b.classList.add('ok');encEl.querySelectorAll('#chal .opt').forEach(x=>x.disabled=true);
   if(q.m==='missing'){const g=encEl.querySelector('.gap');g.textContent=q.w.word[0];g.classList.add('fill')}
   if(q.m==='mates'){const g=encEl.querySelector('#chal .gap');if(g){g.textContent=q.r;g.classList.add('fill')}}
-  const first=q.tries===0&&!q.hinted;if(q.m==='mates'){mtRecord(first,q.prob,!first&&q.tries===0);mtLog(q,first);ev('mates')}else record(q.w,first);if(q.w2)record(q.w2,first);if(first){S.stars++;E.stars++;ev('first')}if(q.m==='spell')ev('spell');save();refreshTop();yay();
+  const first=q.tries===0&&!q.hinted;if(q.m==='mates'){mtRecord(first,q.prob,!first&&q.tries===0);mtLog(q,first);ev('mates')}else record(q.w,first);if(q.w2)record(q.w2,first);if(first){S.stars++;E.stars++;ev('first')}if(q.m==='spell'||q.m==='type')ev('spell');save();refreshTop();yay();
   const bt=bonus(q,first);if(bt)$('#res').innerHTML=`<p class="fb win">${bt.v}</p>`;
   setTimeout(()=>say((q.m==='mates'?mathSay(q):qText(q))+(bt?'. '+bt.s:'')),250);setTimeout(()=>{$('#esheet').classList.add('off');seal(q.final)},((q.m==='frase'||q.m==='accion')?1500:q.m==='mates'?1700:900)+(bt?1700:0))}
 function bonus(q,first){const v=[],sp=[];
@@ -1733,9 +1779,10 @@ function panel(msg){view='panel';ov.hidden=false;const tot=Object.values(S.st).r
   <label class="sw"><input type="checkbox" id="p-reto" ${S.reto?'checked':''}> Palabras reto: de vez en cuando sale una palabra del nivel siguiente (en el nivel 4, de la fase avanzada)</label>
   <label class="sw"><input type="checkbox" id="p-adv" ${S.adv?'checked':''}> Fase avanzada: palabras con dos consonantes juntas (plato, tren, flor…)</label>
   <h3>Guardado</h3><p>${cloudState==='cloud'?'El progreso se guarda en tu cuenta de Claude y en este dispositivo.':'El progreso se guarda solo en este dispositivo. Guarda una copia con este código.'}</p>
-  <textarea id="p-code" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
-  <div class="row3"><button class="btn2" id="p-copy">Copiar código</button></div>
-  <p>Para recuperar una copia, pega el código aquí:</p><textarea id="p-paste"></textarea><div class="row3"><button class="btn2" id="p-load">Cargar copia</button></div>
+  <h3>Pasar el progreso a otro dispositivo</h3><p>Toca «Enviar enlace» y mándatelo por WhatsApp, correo o Notas. En el otro iPhone o iPad, abre el enlace con Safari y confirma. Si usas el icono de la pantalla de inicio, se abrirá con el progreso cargado.</p>
+  <div class="row3"><button class="btn2" id="p-share">Enviar enlace</button><button class="btn2" id="p-copy">Copiar código</button></div>
+  <textarea id="p-code" readonly>${progCode()}</textarea>
+  <p>Para cargar un progreso, pega aquí el enlace o el código:</p><textarea id="p-paste" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea><div class="row3"><button class="btn2" id="p-load">Cargar progreso</button></div>
   <h3>Empezar de cero</h3><div class="row3"><button class="btn2 red" id="p-reset">Borrar todo el progreso</button><span id="p-reset-c"></span></div></div>`}
 
 /* ===================== LÍMITE DE TIEMPO ===================== */
@@ -1774,8 +1821,11 @@ ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-f
   if(b.dataset.k&&b.classList.contains('stk'))return detail(b.dataset.k);
   if(b.dataset.tier){S.tier=Math.max(1,Math.min(4,S.tier+(+b.dataset.tier)));save();C.splice(0,6);refill();return panel('Nivel de lectura cambiado.')}
   if(b.dataset.pl){const l=b.dataset.pl;S.off=S.off.includes(l)?S.off.filter(x=>x!==l):[...S.off,l];save();C.length=0;refill();return panel()}
-  if(id==='p-copy'){const t=$('#p-code');try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='¡Copiado!'},()=>{t.select();b.textContent='Selecciona y copia'})}catch(err){t.select()}return}
-  if(id==='p-load'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#p-paste').value.trim()))));if(!o||typeof o!=='object'||!o.caught)throw 0;S=Object.assign(clone(D0),o);fixState();save();applyAll();panel('Copia cargada correctamente.')}catch(err){panel('Ese código no es válido.')}return}
+  if(id==='p-copy'){copyText($('#p-code').value,$('#p-code'),b);return}
+  if(id==='p-share'){const url=progLink();if(navigator.share){navigator.share({title:'Progreso de La isla de los bichos',text:'Abre este enlace en Safari para cargar el progreso:',url}).catch(()=>{})}else copyText(url,$('#p-code'),b);return}
+  if(id==='imp-yes'){if(IMP){loadProg(IMP);IMP=null;closeOv();tip('¡Progreso cargado!',3000)}return}
+  if(id==='o-x2'){IMP=null;closeOv();return}
+  if(id==='p-load'){try{const o=parseProg($('#p-paste').value);loadProg(o);panel('Progreso cargado correctamente: '+nB(o)+' bichos.')}catch(err){panel(progErr(err))}return}
   if(id==='p-reset'){$('#p-reset-c').innerHTML='<button class="btn2 red" id="p-reset2">Sí, borrar todo</button>';return}
   if(id==='p-reset2'){const keep={mode:S.mode,mute:S.mute,limit:S.limit,off:S.off,frases:S.frases,adv:S.adv,reto:S.reto,home:S.home,mates:S.mates,mtl:S.mtl,seen:true};S=Object.assign(clone(D0),keep);save();applyAll();C.length=0;refill();return panel('Progreso borrado.')}
   if(b.classList.contains('tile'))return tileE(b);

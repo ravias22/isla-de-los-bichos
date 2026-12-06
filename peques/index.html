@@ -694,6 +694,29 @@ function fixState(){for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep
 fixState();
 let CDB=null,cloudBusy=false,cloudDirty=false,cloudT,cloudState='local';
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ===== Pasar el progreso a otro dispositivo (código o enlace) ===== */
+const APP='peques';
+const b64e=t=>{const u=new TextEncoder().encode(t);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=c=>{c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const b=atob(c),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)};
+function progCode(){const o=Object.assign({},S,{app:APP});delete o.ses;return b64e(JSON.stringify(o))}
+function progLink(){return location.origin+location.pathname+'#progreso='+progCode()}
+function parseProg(txt){txt=String(txt||'');const m=txt.match(/progreso=([A-Za-z0-9_\-+\/=%]+)/);let c=m?decodeURIComponent(m[1]):'';
+  if(!c){const runs=txt.replace(/\s+/g,'').match(/[A-Za-z0-9_\-+\/=]{24,}/g)||[];c=runs.sort((a,b)=>b.length-a.length)[0]||''}
+  if(!c)throw new Error('vacio');let o;try{o=JSON.parse(b64d(c.replace(/\s+/g,'')))}catch(e){throw new Error('formato')}
+  if(!o||typeof o!=='object'||!o.caught)throw new Error('formato');
+  const app=o.app||(o.dif!=null&&o.mates==null?'peques':'lectura');if(app!==APP)throw new Error(app);return o}
+function progErr(e){const k=e&&e.message;return k==='peques'?'Ese código es de la versión Peques. Ábrelo en la isla de Peques.':k==='lectura'?'Ese código es de la versión de lectura. Ábrelo en la isla de lectura.':k==='vacio'?'Pega primero el enlace o el código.':'Ese código no es válido. Comprueba que lo has copiado entero.'}
+function loadProg(o){S=Object.assign(clone(D0),o);delete S.app;fixState();save();applyAll()}
+function copyText(t,el,b){const ok=()=>{b.textContent='¡Copiado!'},fb=()=>{try{el.focus();el.setSelectionRange(0,el.value.length);document.execCommand('copy')?ok():b.textContent='Mantén pulsado y copia'}catch(e){b.textContent='Mantén pulsado y copia'}};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+function nB(o){return Object.keys(o.caught||{}).filter(k=>o.caught[k]).length}
+let IMP=null;
+function importAsk(o){IMP=o;const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;
+  ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
+  <p>Este enlace trae un progreso con <b>${nB(o)} bichos</b> y <b>★ ${o.stars||0}</b>.</p><p>En este dispositivo ahora hay ${nB(S)} bichos y ★ ${S.stars||0}. Si lo cargas, se sustituye.</p>
+  <div class="row3"><button class="btn2" id="imp-yes">Sí, cargarlo</button><button class="btn2 light" id="o-x2">No, dejar el de aquí</button></div></div>`}
+setTimeout(()=>{if(!/progreso=/.test(location.hash))return;const h=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{importAsk(parseProg(h))}catch(e){const it=document.getElementById('intro');if(it)it.hidden=true;view='import';ov.hidden=false;ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Cargar progreso</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div><p>${progErr(e)}</p></div>`}},600);
 function save(){S.u=Date.now();saveLocal();clearTimeout(cloudT);cloudT=setTimeout(pushCloud,4000)}
 async function pushCloud(){if(!CDB)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;cloudDirty=false;
   try{await CDB.set({s:JSON.stringify(S),u:S.u});cloudState='cloud'}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CDB=null,cloudState='local'}
@@ -1548,9 +1571,10 @@ function panel(msg){view='panel';ov.hidden=false;const st=Object.values(S.cs),to
   <label class="sw">Dificultad <select id="p-dif"><option value="auto" ${S.dif==='auto'?'selected':''}>Automática (recomendada)</option><option value="1" ${S.dif=='1'?'selected':''}>Fácil (2 opciones)</option><option value="2" ${S.dif=='2'?'selected':''}>Media (3 opciones)</option><option value="3" ${S.dif=='3'?'selected':''}>Difícil (3-4 opciones)</option></select></label>
   <label class="sw">Límite diario de juego <select id="p-limit">${[0,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
   <h3>Guardado</h3><p>${cloudState==='cloud'?'El progreso se guarda en tu cuenta de Claude y en este dispositivo.':'El progreso se guarda solo en este dispositivo. Guarda una copia con este código.'}</p>
-  <textarea id="p-code" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
-  <div class="row3"><button class="btn2" id="p-copy">Copiar código</button></div>
-  <p>Para recuperar una copia, pega el código aquí:</p><textarea id="p-paste"></textarea><div class="row3"><button class="btn2" id="p-load">Cargar copia</button></div>
+  <h3>Pasar el progreso a otro dispositivo</h3><p>Toca «Enviar enlace» y mándatelo por WhatsApp, correo o Notas. En el otro iPhone o iPad, abre el enlace con Safari y confirma. Si usas el icono de la pantalla de inicio, se abrirá con el progreso cargado.</p>
+  <div class="row3"><button class="btn2" id="p-share">Enviar enlace</button><button class="btn2" id="p-copy">Copiar código</button></div>
+  <textarea id="p-code" readonly>${progCode()}</textarea>
+  <p>Para cargar un progreso, pega aquí el enlace o el código:</p><textarea id="p-paste" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea><div class="row3"><button class="btn2" id="p-load">Cargar progreso</button></div>
   <h3>Empezar de cero</h3><div class="row3"><button class="btn2 red" id="p-reset">Borrar todo el progreso</button><span id="p-reset-c"></span></div></div>`}
 
 /* ===================== MISIONES Y MEDALLAS ===================== */
@@ -1664,8 +1688,11 @@ ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-f
   if(b.dataset.pl){const l=b.dataset.pl;S.off=S.off.includes(l)?S.off.filter(x=>x!==l):[...S.off,l];save();C.length=0;refill();return panel()}
   if(b.dataset.buy)return buyHome(b.dataset.buy);
   if(b.dataset.hs){tone(880,0,.08);return say(b.dataset.hs)}
-  if(id==='p-copy'){const t=$('#p-code');try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='¡Copiado!'},()=>{t.select();b.textContent='Selecciona y copia'})}catch(err){t.select()}return}
-  if(id==='p-load'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#p-paste').value.trim()))));if(!o||typeof o!=='object'||!o.caught)throw 0;S=Object.assign(clone(D0),o);fixState();save();applyAll();panel('Copia cargada correctamente.')}catch(err){panel('Ese código no es válido.')}return}
+  if(id==='p-copy'){copyText($('#p-code').value,$('#p-code'),b);return}
+  if(id==='p-share'){const url=progLink();if(navigator.share){navigator.share({title:'Progreso de La isla de los bichos',text:'Abre este enlace en Safari para cargar el progreso:',url}).catch(()=>{})}else copyText(url,$('#p-code'),b);return}
+  if(id==='imp-yes'){if(IMP){loadProg(IMP);IMP=null;closeOv();tip('¡Progreso cargado!',3000)}return}
+  if(id==='o-x2'){IMP=null;closeOv();return}
+  if(id==='p-load'){try{const o=parseProg($('#p-paste').value);loadProg(o);panel('Progreso cargado correctamente: '+nB(o)+' bichos.')}catch(err){panel(progErr(err))}return}
   if(id==='p-reset'){$('#p-reset-c').innerHTML='<button class="btn2 red" id="p-reset2">Sí, borrar todo</button>';return}
   if(id==='p-reset2'){const keep={mode:S.mode,mute:S.mute,limit:S.limit,dif:S.dif,cats:S.cats,home:S.home,seen:true};S=Object.assign(clone(D0),keep);save();applyAll();C.length=0;refill();return panel('Progreso borrado.')}
   if(b.classList.contains('tile'))return tileE(b);
