@@ -698,13 +698,13 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ===================== ESTADO Y GUARDADO ===================== */
 const KEY='pupi-bichos-v3';
-const D0={stars:0,caught:{},gold:{},xp:{},nick:{},st:{},ls:{},total:0,buddy:'pupi',mode:'up',mute:false,tier:1,off:[],frases:false,adv:false,limit:0,time:{},extra:{},mis:null,medals:[],seen:false,mates:'some',mtl:'auto',mt:{ok:0,bad:0,b:0,w:0,lv:1,pr:0},reto:true,rt:{h:[],ok:0,n:0},ses:{t:0,w:[]},home:{own:[]},u:0};
+const D0={stars:0,caught:{},gold:{},xp:{},nick:{},st:{},ls:{},total:0,buddy:'pupi',mode:'up',mute:false,tier:1,off:[],frases:false,adv:false,limit:5,time:{},extra:{},mis:null,medals:[],seen:false,mates:'some',mtl:'auto',mt:{ok:0,bad:0,b:0,w:0,lv:1,pr:0},reto:true,rt:{h:[],ok:0,n:0},ses:{t:0,w:[]},home:{own:[]},u:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(D0);
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');
   if(c)Object.assign(S,c);else{const a=JSON.parse(localStorage.getItem('pupi-isla-v1')||'{}'),b=JSON.parse(localStorage.getItem('pupi-bichos-v2')||'{}'),o=Object.assign({},a,b);
     ['stars','caught','gold','xp','total','buddy','mute'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});if(o.upper===false)S.mode='low';if(o.total)S.seen=true}}catch(e){}
-function fixState(){for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep=Object.keys(S.time).sort().slice(-60);const t={};keep.forEach(k=>t[k]=S.time[k]);S.time=t}
+function fixState(){if(S&&!S.lim5){S.limit=5;S.lim5=1}for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep=Object.keys(S.time).sort().slice(-60);const t={};keep.forEach(k=>t[k]=S.time[k]);S.time=t}
 fixState();
 let CDB=null,cloudBusy=false,cloudDirty=false,cloudT,cloudState='local';
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1785,7 +1785,7 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const tot=Object.va
   <div class="row3"><button class="btn2" id="p-rep">Copiar informe completo</button></div><textarea id="p-repx" readonly hidden>${reportText()}</textarea>
   <h3>Palabras que más le cuestan</h3>${hard.length?hard.map(([w,s])=>`<div class="hw"><span>${w}</span><span>${s.ok} bien · ${s.bad} mal</span></div>`).join(''):'<p>Todavía no hay datos.</p>'}
   <h3>Ajustes</h3>
-  <label class="sw">Límite diario de juego <select id="p-limit">${[0,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
+  <label class="sw">Límite diario de juego <select id="p-limit">${[0,5,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
   <label class="sw">Tipo de letra <select id="p-mode"><option value="up" ${S.mode==='up'?'selected':''}>MAYÚSCULAS</option><option value="low" ${S.mode==='low'?'selected':''}>minúsculas</option><option value="lig" ${S.mode==='lig'?'selected':''}>Letra ligada (cursiva escolar)</option></select></label>
   <label class="sw"><input type="checkbox" id="p-frases" ${S.frases?'checked':''}> Frases cortas («el gato y la luna»)</label>
   <label class="sw"><input type="checkbox" id="p-reto" ${S.reto?'checked':''}> Palabras reto: de vez en cuando sale una palabra del nivel siguiente (en el nivel 4, de la fase avanzada)</label>

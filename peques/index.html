@@ -685,12 +685,12 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ===================== ESTADO Y GUARDADO ===================== */
 const KEY='pupi-peques-v1';
-const D0={home:{own:[]},stars:0,caught:{},gold:{},xp:{},nick:{},st:{},ls:{},total:0,buddy:'pupi',mode:'up',mute:false,tier:1,off:[],frases:false,adv:false,limit:0,time:{},extra:{},mis:null,medals:[],seen:false,dif:'auto',cats:{},cs:{},u:0};
+const D0={home:{own:[]},stars:0,caught:{},gold:{},xp:{},nick:{},st:{},ls:{},total:0,buddy:'pupi',mode:'up',mute:false,tier:1,off:[],frases:false,adv:false,limit:5,time:{},extra:{},mis:null,medals:[],seen:false,dif:'auto',cats:{},cs:{},u:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(D0);
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');
   if(c)Object.assign(S,c)}catch(e){}
-function fixState(){for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep=Object.keys(S.time).sort().slice(-60);const t={};keep.forEach(k=>t[k]=S.time[k]);S.time=t}
+function fixState(){if(S&&!S.lim5){S.limit=5;S.lim5=1}for(const k in D0)if(S[k]==null)S[k]=clone(D0[k]);const keep=Object.keys(S.time).sort().slice(-60);const t={};keep.forEach(k=>t[k]=S.time[k]);S.time=t}
 fixState();
 let CDB=null,cloudBusy=false,cloudDirty=false,cloudT,cloudState='local';
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1581,7 +1581,7 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const st=Object.val
   ${Object.keys(PQ).map(c=>{const s=S.cs[c]||{ok:0,bad:0},t=s.ok+s.bad,on=S.cats[c]!==false;return `<div class="hw"><button class="btn2 ${on?'':'gray'}" data-cat="${c}" style="min-width:150px">${PQ_IC[c]} ${PQ[c]}</button><span>${on?`Nivel: ${LV[pqLevel(c)]}`:'Desactivado'} · ${t?Math.round(s.ok/t*100)+' % a la primera ('+t+')':'sin datos'}</span></div>`}).join('')}
   <h3>Ajustes</h3>
   <label class="sw">Dificultad <select id="p-dif"><option value="auto" ${S.dif==='auto'?'selected':''}>Automática (recomendada)</option><option value="1" ${S.dif=='1'?'selected':''}>Fácil (2 opciones)</option><option value="2" ${S.dif=='2'?'selected':''}>Media (3 opciones)</option><option value="3" ${S.dif=='3'?'selected':''}>Difícil (3-4 opciones)</option></select></label>
-  <label class="sw">Límite diario de juego <select id="p-limit">${[0,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
+  <label class="sw">Límite diario de juego <select id="p-limit">${[0,5,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
   <h3>Guardado</h3><p>${cloudState==='cloud'?'El progreso se guarda en tu cuenta de Claude y en este dispositivo.':'El progreso se guarda solo en este dispositivo. Guarda una copia con este código.'}</p>
   <h3>Pasar el progreso a otro dispositivo</h3><p>Toca «Enviar enlace» y mándatelo por WhatsApp, correo o Notas. En el otro iPhone o iPad, abre el enlace con Safari y confirma. Si usas el icono de la pantalla de inicio, se abrirá con el progreso cargado.</p>
   <div class="row3"><button class="btn2" id="p-share">Enviar enlace</button><button class="btn2" id="p-copy">Copiar código</button></div>
