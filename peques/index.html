@@ -918,6 +918,7 @@ function girlGroup(){const g=new THREE.Group(),SK='#f5c9a3',HR='#6b3a1f',DR='#ff
   g.userData={legs,arms,head:hd};return g}
 const GIRLG=HAS3D?{dress:new THREE.LatheGeometry([[0,.25],[.2,.25],[.205,.27],[.17,.33],[.125,.43],[.11,.5],[.09,.55],[.05,.57],[0,.575]].map(([x,y])=>new THREE.Vector2(x,y)),28),
   cap:new THREE.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.55)}:{};
+const THUMB={};let TR=null,TSC=null,TCAM=null;
 function thumb(k,st,sil){const key=k+'|'+st+'|'+(sil?1:0);if(THUMB[key])return THUMB[key];
   if(!TR){TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setPixelRatio(1);TR.setSize(256,256);TR.setClearColor(0x000000,0);
     TSC=new THREE.Scene();TSC.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.85));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(2,4,5);TSC.add(dl);
