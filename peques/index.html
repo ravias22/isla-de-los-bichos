@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Isla peques">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#c46ad8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -757,10 +760,16 @@ const magic=()=>[784,988,1175,1568,1175,1568].forEach((f,i)=>tone(f,i*.08,.16,'s
 const whoosh=()=>[900,700,500,300].forEach((f,i)=>tone(f,i*.05,.12,'sawtooth',.05));
 const thump=()=>{tone(120,0,.25,'square',.12);tone(80,.05,.3,'sine',.15)};
 let voice=null,TTS=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==='es-ES')||vs.find(v=>/^es/i.test(v.lang))||null}catch(e){}}
+/* elige la voz española más natural: evita las voces de broma de iOS y prefiere las mejoradas */
+const NOVOZ=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo\b|grandma|grandpa|abuel|reed|rocko|sandy|shelley|deranged|hysterical|junior|ralph|fred|kathy|princess|vicki|victoria/i;
+function vScore(v){const n=(v.name+' '+v.voiceURI).toLowerCase();let s=0;if(NOVOZ.test(n))return -99;
+  if(/^es[-_]es/i.test(v.lang))s+=20;else if(/^es/i.test(v.lang))s+=8;else return -99;
+  if(/premium/.test(n))s+=12;else if(/enhanced|mejorad|neural|natural/.test(n))s+=9;
+  if(/m[oó]nica|marisol|paulina|google español|helena|laura|elvira/.test(n))s+=5;if(v.localService)s+=1;return s}
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>vScore(v)>0).sort((a,b)=>vScore(b)-vScore(a));voice=vs[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 (async()=>{try{if(window.claude&&window.claude.use){const t=await window.claude.use('tts');if(t)TTS=t}}catch(e){}})();
-function sayDev(txt,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';if(voice)u.voice=voice;u.rate=rate||.85;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function sayDev(txt,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';if(voice)u.voice=voice;u.rate=rate||.85;u.pitch=voice&&/premium|enhanced|mejorad/i.test(voice.name+voice.voiceURI)?1.05:1;speechSynthesis.speak(u)}catch(e){}}
 function say(t,rate){if(S.mute)return;const txt=String(t).toLowerCase();
   if(!voice&&TTS){TTS.speak(txt,{language:'es-ES',voice:'airy',rate:Math.max(.7,Math.min(1.5,rate||.85))}).catch(e=>{if(e&&e.code==='not_granted')TTS=null;else sayDev(txt,rate)});return}
   sayDev(txt,rate)}
