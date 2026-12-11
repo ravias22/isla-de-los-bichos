@@ -146,7 +146,7 @@ button:disabled{cursor:default}
 .badge{position:absolute;top:-12px;right:-10px;display:grid;place-items:center;min-width:34px;height:28px;border-radius:99px;padding:0 7px;
   background:var(--coral);color:#fff;border:var(--bw) solid var(--line);font:800 15px/1 var(--ui);text-shadow:none;box-shadow:0 3px 0 var(--line)}
 
-/* ---------- 6. BOCADILLO DE POPI ---------- */
+/* ---------- 6. BOCADILLO DE PUPI ---------- */
 #tip{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 76px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,540px);
   background:var(--paper);color:var(--text);border:var(--bw) solid var(--line);border-radius:22px;padding:12px 18px 12px 70px;min-height:64px;display:flex;align-items:center;
   box-shadow:0 var(--lip) 0 var(--line),inset 0 3px 0 var(--shine);font:700 clamp(17px,4.4vw,20px)/1.3 var(--read);
@@ -459,7 +459,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .panel .atk{font:700 16px/1.4 var(--read);text-align:left;background:light-dark(#e8f1ff,#22325a);border-radius:10px;padding:8px 12px;color:light-dark(#1d4e9e,#b9d4ff)}
 .panel .atk.sup{background:light-dark(#fff1e6,#4a2a20);color:light-dark(#9a4a12,#ffcfae)}
 
-/* ---------- 14. POPI TIENE SUEÑO ---------- */
+/* ---------- 14. PUPI TIENE SUEÑO ---------- */
 #sleep{background:radial-gradient(2px 2px at 20% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 70% 12%,#fff 98%,transparent),radial-gradient(3px 3px at 84% 30%,#fff7c2 98%,transparent),
   radial-gradient(2px 2px at 12% 44%,#fff 98%,transparent),radial-gradient(2px 2px at 60% 36%,#fff 98%,transparent),radial-gradient(90px 90px at 80% 12%,#fff4c2 40%,rgba(255,244,194,.25) 48%,transparent 62%),
   linear-gradient(#0e1838,#2b3f7a 70%,#4a5ea0);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -554,7 +554,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== Arrastrar, casa de Popi, informe, reloj y euros ===== */
+/* ===== Arrastrar, casa de Pupi, informe, reloj y euros ===== */
 #chal .tile{touch-action:none}
 .tform{display:flex;gap:10px;align-items:stretch;margin:4px 0 6px}
 .tin{flex:1;min-width:0;font:800 clamp(30px,8.5vw,46px)/1.1 var(--read);text-transform:inherit;letter-spacing:.06em;text-align:center;padding:8px 10px;border:var(--bw,3px) solid var(--line,#2a2140);border-radius:18px;background:var(--sunk);color:var(--text)}
@@ -628,7 +628,7 @@ document.documentElement.style.colorScheme="light"}catch(e){}})();</script>
 <div class="ov" id="intro" hidden><div class="card">
   <div id="introPupi" class="intro-pupi"></div>
   <h1><span class="l1">La isla de</span> <span class="l2">los bichos</span> <span class="l3">3D</span></h1>
-  <p id="no3d" hidden class="nt" style="color:var(--coral)">No se han podido cargar los gráficos 3D en este dispositivo.</p><p>Camina con Popi por la isla. Cuando veas hierba que se mueve, ve hacia ella: ¡hay un bicho escondido! Cada bicho tiene un poder. Lee bien para ganarle y atraparlo.</p>
+  <p id="no3d" hidden class="nt" style="color:var(--coral)">No se han podido cargar los gráficos 3D en este dispositivo.</p><p>Camina con Pupi por la isla. Cuando veas hierba que se mueve, ve hacia ella: ¡hay un bicho escondido! Cada bicho tiene un poder. Lee bien para ganarle y atraparlo.</p>
   <button class="big" id="b-start">¡A explorar!</button>
   <button class="link nt" id="i-parents">Zona de padres</button>
 </div></div>
@@ -849,7 +849,7 @@ const stageOf=k=>(S.xp[k]||0)>=8?2:1;
 const desImg=(k,st,sil)=>`<img src="${DES[k][st>1?'c':'f']}" class="dimg${sil?' sil':''}" alt="">`;
 const art=(k,sil)=>DES[k]?desImg(k,stageOf(k),sil):HAS3D?`<img src="${thumb(k,stageOf(k),sil)}" alt="">`:k==='pupi'?pupiSVG(stageOf('pupi')):bicho(W_OF(k),stageOf(k),sil);
 const artW=(w,st,sil)=>DES[w.word]?desImg(w.word,st,sil):HAS3D?`<img src="${thumb(w.word,st,sil)}" alt="">`:bicho(w,st,sil);
-function info(k){if(k==='pupi')return{k,name:'Popi',t:'f',power:'Súper mordisco',fx:'💥',p2:'Mordisco gigante',fx2:'😋'};const w=W_OF(k),T=TYPES[w.t];return{k,name:w.word,t:w.t,power:T.p,fx:T.fx,p2:T.p2,fx2:T.fx2}}
+function info(k){if(k==='pupi')return{k,name:'Pupi',t:'f',power:'Súper mordisco',fx:'💥',p2:'Mordisco gigante',fx2:'😋'};const w=W_OF(k),T=TYPES[w.t];return{k,name:w.word,t:w.t,power:T.p,fx:T.fx,p2:T.p2,fx2:T.fx2}}
 const dname=k=>S.nick[k]||info(k).name;
 const tchip=t=>`<span class="tchip" style="background:${TYPES[t].d}">${TYPES[t].n}</span>`;
 function setBuddyImg(){if(S.buddy!=='pupi'&&!(S.caught[S.buddy]&&W_OF(S.buddy)))S.buddy='pupi';if(window.__w3)rebuildBuddy()}
@@ -1635,16 +1635,16 @@ encEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.cl
   if(b.dataset.ok!=null)return answerE(b,b.dataset.ok==='1')});
 
 /* ===================== MATEMÁTICAS: SUMAS, RESTAS Y PROBLEMAS ===================== */
-const MPROB=[['+','🍐','Popi tiene {a} peras. Le dan {b} más.','Ahora tiene {r} peras.','¿Cuántas peras tiene ahora?'],
+const MPROB=[['+','🍐','Pupi tiene {a} peras. Le dan {b} más.','Ahora tiene {r} peras.','¿Cuántas peras tiene ahora?'],
  ['+','🦆','En el lago hay {a} patos. Llegan {b} patos más.','Ahora hay {r} patos.','¿Cuántos patos hay ahora?'],
  ['+','🎈','Una niña tiene {a} globos. Le regalan {b} más.','Ahora tiene {r} globos.','¿Cuántos globos tiene ahora?'],
  ['+','🐞','En una hoja hay {a} mariquitas. Llegan {b} más.','Ahora hay {r} mariquitas.','¿Cuántas mariquitas hay ahora?'],
- ['+','🌼','Popi coge {a} flores. Su amigo le da {b} más.','Ahora tiene {r} flores.','¿Cuántas flores tiene ahora?'],
- ['-','🍪','Popi tiene {a} galletas. Se come {b}.','Le quedan {r} galletas.','¿Cuántas galletas le quedan?'],
+ ['+','🌼','Pupi coge {a} flores. Su amigo le da {b} más.','Ahora tiene {r} flores.','¿Cuántas flores tiene ahora?'],
+ ['-','🍪','Pupi tiene {a} galletas. Se come {b}.','Le quedan {r} galletas.','¿Cuántas galletas le quedan?'],
  ['-','🦜','En la rama hay {a} loros. Se van {b}.','Ahora hay {r} loros.','¿Cuántos loros quedan?'],
- ['-','🐟','En la pecera hay {a} peces. Popi saca {b}.','Ahora hay {r} peces.','¿Cuántos peces quedan?'],
- ['-','🎈','Popi tiene {a} globos. {b} se van al cielo.','Le quedan {r} globos.','¿Cuántos globos le quedan?'],
- ['-','🍓','En el plato hay {a} fresas. Popi se come {b}.','Ahora hay {r} fresas.','¿Cuántas fresas quedan?']];
+ ['-','🐟','En la pecera hay {a} peces. Pupi saca {b}.','Ahora hay {r} peces.','¿Cuántos peces quedan?'],
+ ['-','🎈','Pupi tiene {a} globos. {b} se van al cielo.','Le quedan {r} globos.','¿Cuántos globos le quedan?'],
+ ['-','🍓','En el plato hay {a} fresas. Pupi se come {b}.','Ahora hay {r} fresas.','¿Cuántas fresas quedan?']];
 const MEMO=['🍎','⭐','🍓','🐟','🌸','🎈','🐞','🍪'];
 const MTXT={1:'sumas y restas hasta 10 con dibujos y contar monedas de euro',2:'sumas y restas hasta 10 sin dibujos, huecos (4 + ? = 7, 9 − ? = 5) y problemas',3:'sumas y restas hasta 20, dobles, huecos, problemas, reloj (en punto y media) y euros',4:'hasta 20 pasando la decena (8 + 5, 13 − 6), tres números, reloj (y cuarto) y euros',5:'decenas y números hasta 60 (30 + 20, 34 + 5), tres números, reloj y euros'};
 function MT(){return S.mt||(S.mt={ok:0,bad:0,b:0,w:0,lv:1,pr:0})}
@@ -1717,7 +1717,7 @@ function ev(kind,w){ensureMis();for(const m of S.mis.list){if(m.done)continue;le
   if(kind==='catch'){if(m.k==='catchAny')inc=1;if(m.k==='catchType'&&w.t===m.t)inc=1;if(m.k==='catchLetter'&&w.L===m.L)inc=1}else if(kind===m.k)inc=1;
   if(inc){m.p=Math.min(m.g,m.p+inc);if(m.p>=m.g){m.done=true;S.stars+=3;queueMsg(`¡Misión cumplida! ${misText(m)} ★★★`);confetti()}}}
   if(!S.mis.bonus&&S.mis.list.every(m=>m.done)){S.mis.bonus=true;S.stars+=5;const sp=giveSpecial();confetti();magic();
-    queueMsg(sp?`¡Todas las misiones de hoy! Premio especial para la casa de Popi: ${sp.e} ${sp.k}. Y además ★5.`:'¡Todas las misiones de hoy! Cofre de premio: ★15');if(!sp)S.stars+=10}refreshTop()}
+    queueMsg(sp?`¡Todas las misiones de hoy! Premio especial para la casa de Pupi: ${sp.e} ${sp.k}. Y además ★5.`:'¡Todas las misiones de hoy! Cofre de premio: ★15');if(!sp)S.stars+=10}refreshTop()}
 function medalList(){const L=[],n=BASE.filter(w=>S.caught[w.word]).length;
   for(const l of LET){const ws=BASE.filter(w=>w.L===l);L.push({id:'L'+l,n:`Letra ${l.toLowerCase()}`,ic:`<span class="nt">${l}</span>`,ok:ws.every(w=>S.caught[w.word])})}
   for(const t in TYPES){const ws=BASE.filter(w=>w.t===t);L.push({id:'T'+t,n:`Todos de ${TYPES[t].n}`,ic:TYPES[t].fx,ok:ws.every(w=>S.caught[w.word])})}
@@ -1731,10 +1731,10 @@ function checkMedals(){for(const m of medalList())if(m.ok&&!S.medals.includes(m.
 function missions(){view='mis';ensureMis();ov.hidden=false;
   ovc.innerHTML=`<div class="gtop"><h2>Misiones de hoy</h2><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
   ${S.mis.list.map(m=>`<div class="mis ${m.done?'done':''}"><b>${m.done?'✓ ':''}${misText(m)}</b><span>${m.p} de ${m.g} · premio ★3</span><div class="bar"><i style="width:${m.p/m.g*100}%"></i></div></div>`).join('')}
-  <p class="ask">${S.mis.bonus?'¡Ya tienes el premio de hoy! Míralo en la casa de Popi.':(()=>{const n=nextSpecial();return n?`Cumple las tres y ganarás un premio especial para la casa de Popi: <span class="bigemo">${n.e}</span> y ★5.`:'Cumple las tres y abrirás un cofre con ★15.'})()}</p><p class="ask nt" style="font-size:15px">Mañana habrá misiones nuevas.</p>`;
+  <p class="ask">${S.mis.bonus?'¡Ya tienes el premio de hoy! Míralo en la casa de Pupi.':(()=>{const n=nextSpecial();return n?`Cumple las tres y ganarás un premio especial para la casa de Pupi: <span class="bigemo">${n.e}</span> y ★5.`:'Cumple las tres y abrirás un cofre con ★15.'})()}</p><p class="ask nt" style="font-size:15px">Mañana habrá misiones nuevas.</p>`;
   say('Misiones de hoy. '+S.mis.list.map(misText).join('. '),.95)}
 
-/* ===================== CASA DE POPI: se decora con las estrellas ===================== */
+/* ===================== CASA DE PUPI: se decora con las estrellas ===================== */
 /* k: palabra (sin consonantes juntas), e: dibujo, c: precio en estrellas, x/y: posición en la habitación (%), z: tamaño */
 const HOME=[{k:'dado',e:'🎲',c:5,x:52,y:84,z:34},{k:'pelota',e:'⚽',c:6,x:38,y:82,z:38},{k:'vela',e:'🕯️',c:6,x:84,y:18,z:34},{k:'rosa',e:'🌹',c:8,x:88,y:58,z:40},
   {k:'mapa',e:'🗺️',c:8,x:12,y:14,z:46},{k:'reloj',e:'⏰',c:10,x:46,y:8,z:40},{k:'oso',e:'🧸',c:10,x:20,y:76,z:46},{k:'pez',e:'🐠',c:12,x:80,y:40,z:38},
@@ -1744,14 +1744,14 @@ const owns=k=>(S.home.own||[]).includes(k);
 const nextSpecial=()=>SPECIAL.find(x=>!owns(x.k));
 function giveSpecial(){const sp=nextSpecial();if(!sp)return null;S.home.own.push(sp.k);save();return sp}
 function home(msg){view='home';ov.hidden=false;const all=[...HOME,...SPECIAL].filter(x=>owns(x.k));
-  ovc.innerHTML=`<div class="gtop"><h2>Casa de Popi</h2><span class="hst">★ ${S.stars}</span><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
+  ovc.innerHTML=`<div class="gtop"><h2>Casa de Pupi</h2><span class="hst">★ ${S.stars}</span><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
   ${msg?`<p class="atk">${msg}</p>`:''}
   <div class="room"><div class="win"></div><div class="rug"></div>${all.map(x=>`<button class="ritem" data-hs="${x.k}" style="left:${x.x}%;top:${x.y}%;font-size:${x.z}px" aria-label="${x.k}">${x.e}</button>`).join('')}
     <div class="rpupi">${art('pupi')}</div></div>
   <h3 class="nt">Tienda</h3><div class="shop">${HOME.map(x=>owns(x.k)?'':`<button class="sitem ${S.stars<x.c?'poor':''}" data-buy="${x.k}"><span class="emo">${x.e}</span><b class="w">${x.k}</b><small class="nt">★ ${x.c}</small></button>`).join('')||'<p class="nt">¡Ya lo tienes todo!</p>'}</div>
   <h3 class="nt">Premios de las misiones</h3><div class="shop">${SPECIAL.map(x=>`<div class="sitem sp ${owns(x.k)?'':'lock'}"><span class="emo">${owns(x.k)?x.e:'🔒'}</span><b class="w">${owns(x.k)?x.k:'¿?'}</b></div>`).join('')}</div>
   <p class="nt" style="text-align:center">Cumple las tres misiones del día para ganar un premio especial.</p>`;
-  if(!msg)say('La casa de Popi. Compra cosas con tus estrellas.')}
+  if(!msg)say('La casa de Pupi. Compra cosas con tus estrellas.')}
 function buyHome(k){const x=HOME.find(i=>i.k===k);if(!x||owns(k))return;if(S.stars<x.c){boo();say(`Te faltan ${x.c-S.stars} estrellas.`);return home(`Te faltan ★ ${x.c-S.stars} para ${indef({word:k})} ${k}.`)}
   S.stars-=x.c;S.home.own.push(k);save();refreshTop();magic();confetti();say(`¡Has comprado ${indef({word:k})} ${k}!`);home(`¡Has comprado ${indef({word:k})} ${k}!`)}
 
@@ -1830,8 +1830,8 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const tot=Object.va
 /* ===================== LÍMITE DE TIEMPO ===================== */
 function limitLeft(){if(!S.limit)return Infinity;return (S.limit+(S.extra[today()]||0))*60-(S.time[today()]||0)}
 function showSleep(){if(ENC.on)finishEnc(false);E=null;view='';ov.hidden=true;$('#sleep').hidden=false;
-  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Popi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button>`;
-  say('Popi tiene sueño. ¡Mañana seguimos explorando!')}
+  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button>`;
+  say('Pupi tiene sueño. ¡Mañana seguimos explorando!')}
 
 /* ===================== EVENTOS DE LAS VENTANAS ===================== */
 ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-fig');
