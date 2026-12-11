@@ -469,6 +469,12 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ---------- 15. CONFETI Y ANIMACIONES ---------- */
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;border:2px solid rgba(42,33,64,.6);z-index:9;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* acierto: chispas que salen del botón y estrella que vuela arriba */
+.spk{position:fixed;left:0;top:0;z-index:300;pointer-events:none;width:22px;height:22px;will-change:transform,opacity;animation:spk .8s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes spk{0%{transform:translate(var(--x0),var(--y0)) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1) rotate(var(--r));opacity:0}}
+.flystar{position:fixed;left:0;top:0;z-index:301;pointer-events:none;width:44px;height:44px;filter:drop-shadow(0 3px 0 rgba(42,33,64,.35));will-change:transform,opacity;animation:flystar 1s cubic-bezier(.5,-.3,.4,1) forwards}
+@keyframes flystar{0%{transform:translate(var(--x0),var(--y0)) scale(.4) rotate(0)}25%{transform:translate(var(--x0),calc(var(--y0) - 40px)) scale(1.4) rotate(-20deg)}85%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(.6) rotate(360deg);opacity:0}}
+.gotstar{animation:pop .45s}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes shadowpulse{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.6}}
 @keyframes bob{50%{translate:0 -8px}}
@@ -1568,7 +1574,7 @@ function answerE(b,ok){const q=E&&E.q;if(!q||q.done||ENC.busy||b.disabled||E.pha
   if(q.tries>=2){const c=encEl.querySelector('#chal [data-ok="1"]');if(c)c.classList.add('hintme');$('#res').innerHTML='<p class="fb">¡Es este! Tócalo.</p>';say('¡Mira! Es este. Tócalo.',.9)}
   else{$('#res').innerHTML='<p class="fb">¡Uy! Prueba otra vez.</p>';say('¡Uy! Prueba otra vez. '+q.say,.9)}}
 function good(b){const q=E.q;q.done=true;E.phase='seal';if(b)b.classList.add('ok');encEl.querySelectorAll('#chal .opt').forEach(x=>x.disabled=true);
-  const first=q.tries===0&&!q.hinted;pqRecord(q.cat,first);if(first){S.stars++;ev('first')}save();refreshTop();yay();
+  const first=q.tries===0&&!q.hinted;pqRecord(q.cat,first);if(first){S.stars++;ev('first')}save();refreshTop();yay();cheer(b,first);
   if(q.pic&&b)b.innerHTML+=`<span class="pqpic">${q.pic}</span>`;
   const msg=pick(PRAISE)+(q.final?` ¡Es ${q.good}!`:q.good&&q.cat!=='tamano'?' '+q.good:'');$('#res').innerHTML=`<p class="atk">${msg}</p>`;say(msg,.95);
   setTimeout(()=>{$('#esheet').classList.add('off');seal(q.final)},q.final?1900:1500)}
@@ -1741,6 +1747,14 @@ $('#sleepc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g
 
 /* ===================== MARCADOR E INICIO ===================== */
 function level(){return 1+Math.floor(S.total/5)}
+/* acierto: chispas desde el botón (o el centro del reto) y, si es a la primera, estrella volando arriba */
+function cheer(b,first){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const el=b||document.querySelector('#chal')||document.body,r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+Math.min(r.height/2,90),ic=['#ffc93c','#ff9f1c','#ffffff','#ffe066','#ff5f57','#9a5bd8'],ST=c=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1.8l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 16.9l-6.2 3.6 1.6-6.9L2.1 8.9l7-.7z" fill="${c}" stroke="#2a2140" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  for(let i=0;i<10;i++){const d=document.createElement('i'),a=i/10*Math.PI*2+Math.random()*.5,R=60+Math.random()*50;d.className='spk';d.innerHTML=ST(ic[i%6]);
+    d.style.cssText=`--x0:${cx-11}px;--y0:${cy-11}px;--x1:${cx-11+Math.cos(a)*R}px;--y1:${cy-11+Math.sin(a)*R}px;--r:${(Math.random()*2-1)*180}deg`;document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+  if(!first)return;const tg=document.querySelector(document.body.classList.contains('inenc')?'#foename':'#nstars');if(!tg)return;const t=tg.getBoundingClientRect();
+  const f=document.createElement('i');f.className='flystar';f.innerHTML=ST('#ffc93c');f.style.cssText=`--x0:${cx-22}px;--y0:${cy-22}px;--x1:${t.left+t.width/2-22}px;--y1:${t.top+t.height/2-22}px`;document.body.appendChild(f);
+  setTimeout(()=>{f.remove();const c=tg.closest('div')||tg;c.classList.remove('gotstar');void c.offsetWidth;c.classList.add('gotstar');tone(1319,0,.12,'sine',.08)},1000)}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=COLS[i%6];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=1.8+Math.random()*1.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 function refreshTop(){ensureMis();$('#nstars').textContent=S.stars;$('#lvl').textContent='Nivel '+level();$('#lvlbar').style.width=(S.total%5)*20+'%';
   const bc=$('#b-case');bc.textContent=S.mode==='up'?'ABC':S.mode==='low'?'abc':'abc';bc.classList.toggle('cur',S.mode==='lig');
