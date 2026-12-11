@@ -146,7 +146,7 @@ button:disabled{cursor:default}
 .badge{position:absolute;top:-12px;right:-10px;display:grid;place-items:center;min-width:34px;height:28px;border-radius:99px;padding:0 7px;
   background:var(--coral);color:#fff;border:var(--bw) solid var(--line);font:800 15px/1 var(--ui);text-shadow:none;box-shadow:0 3px 0 var(--line)}
 
-/* ---------- 6. BOCADILLO DE PUPI ---------- */
+/* ---------- 6. BOCADILLO DE POPI ---------- */
 #tip{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 76px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,540px);
   background:var(--paper);color:var(--text);border:var(--bw) solid var(--line);border-radius:22px;padding:12px 18px 12px 70px;min-height:64px;display:flex;align-items:center;
   box-shadow:0 var(--lip) 0 var(--line),inset 0 3px 0 var(--shine);font:700 clamp(17px,4.4vw,20px)/1.3 var(--read);
@@ -459,7 +459,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .panel .atk{font:700 16px/1.4 var(--read);text-align:left;background:light-dark(#e8f1ff,#22325a);border-radius:10px;padding:8px 12px;color:light-dark(#1d4e9e,#b9d4ff)}
 .panel .atk.sup{background:light-dark(#fff1e6,#4a2a20);color:light-dark(#9a4a12,#ffcfae)}
 
-/* ---------- 14. PUPI TIENE SUEÑO ---------- */
+/* ---------- 14. POPI TIENE SUEÑO ---------- */
 #sleep{background:radial-gradient(2px 2px at 20% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 70% 12%,#fff 98%,transparent),radial-gradient(3px 3px at 84% 30%,#fff7c2 98%,transparent),
   radial-gradient(2px 2px at 12% 44%,#fff 98%,transparent),radial-gradient(2px 2px at 60% 36%,#fff 98%,transparent),radial-gradient(90px 90px at 80% 12%,#fff4c2 40%,rgba(255,244,194,.25) 48%,transparent 62%),
   linear-gradient(#0e1838,#2b3f7a 70%,#4a5ea0);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -576,7 +576,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .pqpic{position:absolute;right:6px;top:4px;font-size:30px}
 .pqtype{min-height:96px;font-size:44px;border:4px solid #2a2140}.pqtype span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .esheet .ask{font-size:clamp(20px,5.4vw,25px)}
-/* ===== Arrastrar, casa de Pupi, informe, reloj y euros ===== */
+/* ===== Arrastrar, casa de Popi, informe, reloj y euros ===== */
 #chal .tile{touch-action:none}
 .drag-ghost{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .tile.dragging{opacity:.35}
@@ -631,7 +631,7 @@ document.documentElement.style.colorScheme="light"}catch(e){}})();</script>
 <div class="ov" id="intro" hidden><div class="card">
   <div id="introPupi" class="intro-pupi"></div>
   <h1><span class="l1">La isla de</span> <span class="l2">los bichos</span> <span class="l3">Peques</span></h1>
-  <p id="no3d" hidden class="nt" style="color:var(--coral)">No se han podido cargar los gráficos 3D en este dispositivo.</p><p>Para peques de 4 años que todavía no leen. Pupi explica cada reto en voz alta: colores, formas, contar, sombras, sonidos de animales… Sube el volumen y toca el botón para empezar.</p>
+  <p id="no3d" hidden class="nt" style="color:var(--coral)">No se han podido cargar los gráficos 3D en este dispositivo.</p><p>Para peques de 4 años que todavía no leen. Popi explica cada reto en voz alta: colores, formas, contar, sombras, sonidos de animales… Sube el volumen y toca el botón para empezar.</p>
   <button class="big" id="b-start" aria-label="Empezar">▶ ¡A jugar!</button>
   <button class="link nt" id="i-parents">Zona de padres</button>
 </div></div>
@@ -835,7 +835,7 @@ const stageOf=k=>(S.xp[k]||0)>=8?2:1;
 const desImg=(k,st,sil)=>`<img src="${DES[k][st>1?'c':'f']}" class="dimg${sil?' sil':''}" alt="">`;
 const art=(k,sil)=>DES[k]?desImg(k,stageOf(k),sil):HAS3D?`<img src="${thumb(k,stageOf(k),sil)}" alt="">`:k==='pupi'?pupiSVG(stageOf('pupi')):bicho(W_OF(k),stageOf(k),sil);
 const artW=(w,st,sil)=>DES[w.word]?desImg(w.word,st,sil):HAS3D?`<img src="${thumb(w.word,st,sil)}" alt="">`:bicho(w,st,sil);
-function info(k){if(k==='pupi')return{k,name:'Pupi',t:'f',power:'Súper mordisco',fx:'💥',p2:'Mordisco gigante',fx2:'😋'};const w=W_OF(k),T=TYPES[w.t];return{k,name:w.word,t:w.t,power:T.p,fx:T.fx,p2:T.p2,fx2:T.fx2}}
+function info(k){if(k==='pupi')return{k,name:'Popi',t:'f',power:'Súper mordisco',fx:'💥',p2:'Mordisco gigante',fx2:'😋'};const w=W_OF(k),T=TYPES[w.t];return{k,name:w.word,t:w.t,power:T.p,fx:T.fx,p2:T.p2,fx2:T.fx2}}
 const dname=k=>S.nick[k]||info(k).name;
 const tchip=t=>`<span class="tchip" style="background:${TYPES[t].d}">${TYPES[t].n}</span>`;
 function setBuddyImg(){if(S.buddy!=='pupi'&&!(S.caught[S.buddy]&&W_OF(S.buddy)))S.buddy='pupi';if(window.__w3)rebuildBuddy()}
@@ -1605,7 +1605,7 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const st=Object.val
   const tday=Math.round((S.time[today()]||0)/60),tall=Math.round(Object.values(S.time).reduce((a,b)=>a+b,0)/60),n=BASE.filter(w=>S.caught[w.word]).length;
   const LV=['','Fácil','Media','Difícil'];
   ovc.innerHTML=`<div class="panel nt"><div class="gtop"><h2>Zona de padres</h2><button class="chip light" id="o-x">✕</button></div>${msg?`<p class="atk">${msg}</p>`:''}
-  <p>Versión para peques que todavía no leen: Pupi explica cada reto en voz alta. Comprueba que el volumen está activado.</p>
+  <p>Versión para peques que todavía no leen: Popi explica cada reto en voz alta. Comprueba que el volumen está activado.</p>
   <h3>Resumen</h3><div class="kpis"><div class="kpi"><b>${tot}</b>retos hechos</div><div class="kpi"><b>${tot?Math.round(ok/tot*100):0}%</b>a la primera</div><div class="kpi"><b>${n}/${NB}</b>bichos</div><div class="kpi"><b>${tday} min</b>hoy (${tall} min en total)</div></div>
   <h3>Tipos de reto</h3><p>Toca un reto para quitarlo o ponerlo. El nivel sube solo cuando lo hace bien.</p>
   ${Object.keys(PQ).map(c=>{const s=S.cs[c]||{ok:0,bad:0},t=s.ok+s.bad,on=S.cats[c]!==false;return `<div class="hw"><button class="btn2 ${on?'':'gray'}" data-cat="${c}" style="min-width:150px">${PQ_IC[c]} ${PQ[c]}</button><span>${on?`Nivel: ${LV[pqLevel(c)]}`:'Desactivado'} · ${t?Math.round(s.ok/t*100)+' % a la primera ('+t+')':'sin datos'}</span></div>`}).join('')}
@@ -1637,7 +1637,7 @@ function missions(){view='mis';ensureMis();ov.hidden=false;
   <p class="ask">${S.mis.bonus?'¡Has abierto el cofre de hoy!':'Cumple las tres y abrirás un cofre con ★5.'}</p><p class="ask nt" style="font-size:15px">Mañana habrá misiones nuevas.</p>`;
   say('Misiones de hoy. '+S.mis.list.map(misText).join('. '),.95)}
 
-/* ===================== CASA DE PUPI: se decora con las estrellas ===================== */
+/* ===================== CASA DE POPI: se decora con las estrellas ===================== */
 /* k: palabra (sin consonantes juntas), e: dibujo, c: precio en estrellas, x/y: posición en la habitación (%), z: tamaño */
 const HOME=[{k:'dado',e:'🎲',c:5,x:52,y:84,z:34},{k:'pelota',e:'⚽',c:6,x:38,y:82,z:38},{k:'vela',e:'🕯️',c:6,x:84,y:18,z:34},{k:'rosa',e:'🌹',c:8,x:88,y:58,z:40},
   {k:'mapa',e:'🗺️',c:8,x:12,y:14,z:46},{k:'reloj',e:'⏰',c:10,x:46,y:8,z:40},{k:'oso',e:'🧸',c:10,x:20,y:76,z:46},{k:'pez',e:'🐠',c:12,x:80,y:40,z:38},
@@ -1647,12 +1647,12 @@ const owns=k=>(S.home.own||[]).includes(k);
 const nextSpecial=()=>SPECIAL.find(x=>!owns(x.k));
 function giveSpecial(){const sp=nextSpecial();if(!sp)return null;S.home.own.push(sp.k);save();return sp}
 function home(msg){view='home';ov.hidden=false;const all=[...HOME,...SPECIAL].filter(x=>owns(x.k));
-  ovc.innerHTML=`<div class="gtop"><h2>Casa de Pupi</h2><span class="hst">★ ${S.stars}</span><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
+  ovc.innerHTML=`<div class="gtop"><h2>Casa de Popi</h2><span class="hst">★ ${S.stars}</span><button class="chip light" id="o-x" aria-label="Cerrar">✕</button></div>
   ${msg?`<p class="atk">${msg}</p>`:''}
   <div class="room"><div class="win"></div><div class="rug"></div>${all.map(x=>`<button class="ritem" data-hs="${x.k}" style="left:${x.x}%;top:${x.y}%;font-size:${x.z}px" aria-label="${x.k}">${x.e}</button>`).join('')}
     <div class="rpupi">${art('pupi')}</div></div>
   <h3 class="nt">Tienda</h3><div class="shop">${HOME.map(x=>owns(x.k)?'':`<button class="sitem ${S.stars<x.c?'poor':''}" data-buy="${x.k}" aria-label="${x.k}, ${x.c} estrellas"><span class="emo">${x.e}</span><b class="w">${x.k}</b><small class="nt">★ ${x.c}</small></button>`).join('')||'<p class="nt">¡Ya lo tienes todo!</p>'}</div>`;
-  if(!msg)say('La casa de Pupi. Toca una cosa de la tienda para comprarla con tus estrellas.')}
+  if(!msg)say('La casa de Popi. Toca una cosa de la tienda para comprarla con tus estrellas.')}
 const indef=w=>({el:'un',la:'una',las:'unas'})[artc(w)];
 function buyHome(k){const x=HOME.find(i=>i.k===k);if(!x||owns(k))return;if(S.stars<x.c){boo();say(`Te faltan ${x.c-S.stars} estrellas.`);return home(`Te faltan ★ ${x.c-S.stars} para ${indef({word:k})} ${k}.`)}
   S.stars-=x.c;S.home.own.push(k);save();refreshTop();magic();confetti();say(`¡Has comprado ${indef({word:k})} ${k}!`);home(`¡Has comprado ${indef({word:k})} ${k}!`)}
@@ -1696,8 +1696,8 @@ const TIERS=['','Palabras cortas y fáciles (casa, pato, luna)','Tres sílabas, 
 /* ===================== LÍMITE DE TIEMPO ===================== */
 function limitLeft(){if(!S.limit)return Infinity;return (S.limit+(S.extra[today()]||0))*60-(S.time[today()]||0)}
 function showSleep(){if(ENC.on)finishEnc(false);E=null;view='';ov.hidden=true;$('#sleep').hidden=false;
-  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button>`;
-  say('Pupi tiene sueño. ¡Mañana seguimos explorando!')}
+  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Popi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button>`;
+  say('Popi tiene sueño. ¡Mañana seguimos explorando!')}
 
 /* ===================== EVENTOS DE LAS VENTANAS ===================== */
 ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-fig');
@@ -1778,7 +1778,7 @@ $('#b-home').addEventListener('click',()=>{if(!paused())home()});
 $('#b-case').addEventListener('click',()=>{S.mode=S.mode==='up'?'low':S.mode==='low'?'lig':'up';save();refreshTop()});
 $('#b-mute').addEventListener('click',()=>{S.mute=!S.mute;if(S.mute)try{speechSynthesis.cancel();if(TTS)TTS.stop()}catch(e){}save();refreshTop()});
 $('#introPupi').innerHTML=art('pupi');
-$('#b-start').addEventListener('click',()=>{$('#intro').hidden=true;S.seen=true;save();yay();const m='¡Hola! Soy Pupi. Toca el suelo para caminar y busca la hierba que se mueve. ¡Allí se esconden los bichos!';tip(m,6000)});
+$('#b-start').addEventListener('click',()=>{$('#intro').hidden=true;S.seen=true;save();yay();const m='¡Hola! Soy Popi. Toca el suelo para caminar y busca la hierba que se mueve. ¡Allí se esconden los bichos!';tip(m,6000)});
 $('#i-parents').addEventListener('click',()=>{$('#intro').hidden=true;gate(()=>panel())});
 refreshTop();refill();checkMedals();MQ.length=0;
 if(!S.seen)$('#intro').hidden=false;else tip('¡Hola de nuevo! Toca el suelo para caminar.',4000);
