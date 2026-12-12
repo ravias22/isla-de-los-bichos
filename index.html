@@ -124,6 +124,12 @@ button:disabled{cursor:default}
 .bar{grid-column:1/-1;height:10px;background:var(--sunk);border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(var(--leaf),#3aa95a);box-shadow:inset 0 2px 0 rgba(255,255,255,.45);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
 #b-col::before{content:"";--ic:var(--i-bug)}
+#b-time{position:fixed;z-index:3;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 68px);min-height:46px;min-width:0;padding:0 12px;--lip:4px;gap:5px;font:800 18px/1 var(--ui);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  background-image:linear-gradient(#ffd34d,#ffd34d);background-repeat:no-repeat;background-position:left bottom;background-size:0 100%}
+#b-time[hidden],body.inenc #b-time,body.no3d #b-time{display:none!important}
+#b-time svg{width:22px;height:22px;flex:none}
+#b-time.low{background-color:#ffe1dc;color:#b3261e}
+#b-time.hold{background-size:100% 100%;transition:background-size 2s linear}
 #b-mute{font:600 24px/1 "Noto Emoji",var(--ui);padding:0}
 #b-case{font:700 22px/1 var(--read);letter-spacing:.02em}
 #b-case.cur{font-family:"Playwrite ES",cursive;font-weight:400;font-size:18px}
@@ -610,6 +616,7 @@ document.documentElement.style.colorScheme="light"}catch(e){}})();</script>
   <button class="chip nt" id="b-case" aria-label="Tipo de letra">ABC</button>
   <button class="chip" id="b-mute" aria-label="Sonido">🔊</button>
 </header>
+<button class="chip nt" id="b-time" aria-label="Tiempo de juego que queda" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></svg><span id="tleft">5:00</span></button>
 <div id="tip" class="off"></div>
 <div class="bottom">
   <button class="radar" id="b-radar" hidden><span class="ar" id="ar">➤</span><span id="dist">3</span> pasos</button>
@@ -1816,6 +1823,7 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const tot=Object.va
   <h3>Palabras que más le cuestan</h3>${hard.length?hard.map(([w,s])=>`<div class="hw"><span>${w}</span><span>${s.ok} bien · ${s.bad} mal</span></div>`).join(''):'<p>Todavía no hay datos.</p>'}
   <h3>Ajustes</h3>
   <label class="sw">Límite diario de juego <select id="p-limit">${[0,5,10,15,20,30,45].map(v=>`<option value="${v}" ${S.limit==v?'selected':''}>${v?v+' minutos':'Sin límite'}</option>`).join('')}</select></label>
+  <div class="row3"><span>Hoy lleva ${fmtT(S.time[today()]||0)} jugados${S.limit?' y le quedan '+fmtT(limitLeft()):''}.</span><button class="btn2" id="p-treset">Restablecer tiempo de hoy</button></div>
   <label class="sw">Tipo de letra <select id="p-mode"><option value="up" ${S.mode==='up'?'selected':''}>MAYÚSCULAS</option><option value="low" ${S.mode==='low'?'selected':''}>minúsculas</option><option value="lig" ${S.mode==='lig'?'selected':''}>Letra ligada (cursiva escolar)</option></select></label>
   <label class="sw"><input type="checkbox" id="p-frases" ${S.frases?'checked':''}> Frases cortas («el gato y la luna»)</label>
   <label class="sw"><input type="checkbox" id="p-reto" ${S.reto?'checked':''}> Palabras reto: de vez en cuando sale una palabra del nivel siguiente (en el nivel 4, de la fase avanzada)</label>
@@ -1829,8 +1837,20 @@ function panel(msg){prepShort();view='panel';ov.hidden=false;const tot=Object.va
 
 /* ===================== LÍMITE DE TIEMPO ===================== */
 function limitLeft(){if(!S.limit)return Infinity;return (S.limit+(S.extra[today()]||0))*60-(S.time[today()]||0)}
+function fmtT(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function updTime(){const b=$('#b-time');if(!b)return;const l=limitLeft();b.hidden=!isFinite(l);if(!isFinite(l))return;
+  const t=fmtT(l);if($('#tleft').textContent!==t)$('#tleft').textContent=t;b.classList.toggle('low',l<60)}
+function resetTime(){S.time[today()]=0;S.extra[today()]=0;save();updTime()}
+(function(){const b=$('#b-time');let ht=null,held=false;
+  const stop=()=>{clearTimeout(ht);ht=null;b.classList.remove('hold')};
+  b.addEventListener('pointerdown',()=>{held=false;b.classList.add('hold');ht=setTimeout(()=>{held=true;stop();
+    gate(()=>{resetTime();view='';ov.hidden=true;$('#sleep').hidden=true;tip('Tiempo restablecido: '+S.limit+' minutos.',3500)})},2000)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',()=>{if(held){held=false;return}if(paused())return;const m=Math.ceil(limitLeft()/60);
+    const t=m<=1?'¡Queda menos de un minuto de juego!':'Quedan '+m+' minutos de juego.';tip(t,3000);say(t)})})();
 function showSleep(){if(ENC.on)finishEnc(false);E=null;view='';ov.hidden=true;$('#sleep').hidden=false;
-  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button>`;
+  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button><button class="link nt" id="z-reset">Zona de padres: restablecer el tiempo de hoy</button>`;
   say('Pupi tiene sueño. ¡Mañana seguimos explorando!')}
 
 /* ===================== EVENTOS DE LAS VENTANAS ===================== */
@@ -1845,6 +1865,7 @@ ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-f
   if(b.dataset.hs){tone(880,0,.08);return say(b.dataset.hs)}
   if(id==='p-rep')return copyReport(b);
   if(id==='g-ok')return checkGate();
+  if(id==='p-treset'){resetTime();return panel('Tiempo de hoy restablecido.')}
   if(id==='e-swap'){if(!$('#picker')&&E&&!E.busy)swapPicker();return}
   if((id==='e-say'||b.classList.contains('lis'))&&E&&E.q)return say(E.q.say||E.q.ask,.95);
   if(id==='e-hint'&&E&&E.q&&!E.q.done){if(E.q.m==='mates')return mathHint(E.q);E.q.hinted=true;say((E.q.m==='frase'||E.q.m==='accion')?E.q.sent:E.q.w.syl.join('... '),.6);$('#res').innerHTML='<p class="fb">Escucha bien…</p>';return}
@@ -1873,7 +1894,7 @@ ovc.addEventListener('click',e=>{const f=e.target.closest('#mefig,#foefig,.big-f
   if(b.classList.contains('tile'))return tileE(b);
   if(b.dataset.ok!=null)return answerE(b,b.dataset.ok==='1')});
 ovc.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='p-limit'){S.limit=+t.value;save()}
+  if(t.id==='p-limit'){S.limit=+t.value;save();updTime();panel()}
   else if(t.id==='p-mode'){S.mode=t.value;save();refreshTop()}
   else if(t.id==='p-frases'){S.frases=t.checked;save()}
   else if(t.id==='p-reto'){S.reto=t.checked;save()}
@@ -1883,6 +1904,7 @@ ovc.addEventListener('change',e=>{const t=e.target;
 ovc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-in')checkGate()});
 $('#sleepc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='z-parents')gate(()=>{S.extra[today()]=(S.extra[today()]||0)+10;save();$('#sleep').hidden=true;tip('¡10 minutos más!')},'sleep');
+  else if(b.id==='z-reset')gate(()=>{resetTime();$('#sleep').hidden=true;tip('Tiempo restablecido: '+S.limit+' minutos.',3500)},'sleep');
   else if(b.id==='g-ok')checkGate();else if(b.id==='g-x')showSleep()});
 $('#sleepc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-in')checkGate()});
 
@@ -1921,7 +1943,7 @@ if(limitLeft()<=0)showSleep();
 let last=performance.now(),acc=0,tacc=0,lastDraw=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
   const interval=ENC.on?0:paused()?.5:P.path.length?0:.05;if(now-lastDraw>=interval*1000){draw(now/1000);lastDraw=now}
-  acc+=dt;if(acc>.25){acc=0;radar();$('#dn').textContent=isNight()?'🌙':'☀️'}
+  acc+=dt;if(acc>.25){acc=0;radar();updTime();$('#dn').textContent=isNight()?'🌙':'☀️'}
   if(!document.hidden&&$('#sleep').hidden&&$('#intro').hidden){S.time[today()]=(S.time[today()]||0)+dt;tacc+=dt;if(tacc>20){tacc=0;save()}if(limitLeft()<=0)showSleep()}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
