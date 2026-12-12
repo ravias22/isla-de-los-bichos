@@ -1202,7 +1202,7 @@ function darkness(){const p=phase();if(p<170)return 0;if(p<180)return(p-170)/10;
 const isNight=()=>darkness()>.5;
 
 /* ===================== PERSONAJES Y BICHOS ESCONDIDOS ===================== */
-const P={x:SX,y:SY,tx:SX,ty:SY,path:[],dir:'down',moving:false};
+const P={x:SX,y:SY,tx:SX,ty:SY,path:[],dir:'down',moving:false,mx:0,my:1,walk:0,v:1};
 const Q={x:SX-1,y:SY};const trail=[];
 let C=[],lastBio=bio[SY*MW+SX],wasNight=false;
 function freeTile(near){for(let k=0;k<500;k++){const x=near?Math.round(P.tx+Math.random()*10-5):Math.floor(Math.random()*MW),y=near?Math.round(P.ty+Math.random()*10-5):Math.floor(Math.random()*MH);
@@ -1306,7 +1306,20 @@ function bushObj(c){const g=new THREE.Group(),b=BIOS[bio[c.y*MW+c.x]],k=c.gold?[
 /* niña dibujada: fotogramas que se alternan al andar (frente, espaldas y perfil; a la izquierda se refleja el perfil) */
 const GIRL_SZ=1.55,GIRL_T={};['frente','frente-1','frente-2','espalda-1','espalda-2','perfil-1','perfil-2'].forEach(k=>{const L=new THREE.TextureLoader(),u='nina/'+k+'.webp';GIRL_T[k]=L.load(u);if(k.startsWith('perfil')){const m=L.load(u);m.repeat.set(-1,1);m.offset.set(1,0);GIRL_T[k+'-izq']=m}});
 function girlSprite(){const g=new THREE.Group(),s=new THREE.Sprite(volMat(new THREE.SpriteMaterial({map:GIRL_T.frente,transparent:true,alphaTest:.04})));s.center.set(.5,.06);s.scale.set(GIRL_SZ,GIRL_SZ,1);g.add(s);g.userData={spr:s,cur:'frente'};return g}
-const girl=girlSprite();girl.add(blob(.28));scene.add(girl);
+const girl=girlSprite();girl.userData.sh=blob(.28);girl.add(girl.userData.sh);scene.add(girl);
+/* andares de la niña: el paso avanza con la distancia recorrida (los pies no patinan), 4 tiempos por ciclo
+   (apoyo, paso, apoyo con la otra pierna, paso), rebote, balanceo, inclinación y dirección vista desde la cámara */
+const GIRL_STEP=.62,GIRL_PASS={down:'frente',up:'espalda-1',left:'perfil-2',right:'perfil-2'};let girlVD='down';
+function girlAnim(u,time){const dt=Math.min(.1,Math.max(0,time-(u.lt||time)));u.lt=time;
+  const sa=Math.sin(az),ca=Math.cos(az),f=-P.mx*sa-P.my*ca,r=P.mx*ca-P.my*sa;let side=girlVD==='left'||girlVD==='right';
+  if(side?Math.abs(f)>Math.abs(r)*1.3:Math.abs(r)>Math.abs(f)*1.3)side=!side;girlVD=side?(r>0?'right':'left'):(f>0?'up':'down');
+  u.mv=(u.mv||0)+((P.moving?1:0)-(u.mv||0))*Math.min(1,dt*12);const mv=u.mv,p=P.walk/GIRL_STEP,bob=(1-Math.cos(p*Math.PI*2))/2,hit=Math.pow(1-bob,6),st=Math.floor(p+.25);
+  let k=GIRL_PASS[girlVD];if(P.moving&&bob<.5)k=girlVD==='down'?(st&1?'frente-2':'frente-1'):girlVD==='up'?'espalda-2':'perfil-1';
+  if(girlVD==='left'&&k.startsWith('perfil'))k+='-izq';if(u.cur!==k){u.spr.material.map=GIRL_T[k];u.cur=k}
+  const br=Math.sin(time*2.4)*(1-mv);u.spr.position.y=bob*.055*mv;
+  u.spr.scale.set(GIRL_SZ*(1+.025*hit*mv-.006*br),GIRL_SZ*(1-.035*hit*mv+.012*br),1);
+  u.spr.material.rotation=side?(girlVD==='right'?-1:1)*(.045+.015*bob)*mv:Math.sin(p*Math.PI)*.035*mv;
+  u.sh.scale.setScalar(.28*(1-.14*bob*mv))}
 let buddyObj=null;
 function rebuildBuddy(){if(buddyObj)scene.remove(buddyObj);buddyObj=DES[S.buddy]?spriteGroup(S.buddy,stageOf(S.buddy),'f',1.75):S.buddy==='pupi'?pupiGroup(stageOf('pupi')):bichoGroup(W_OF(S.buddy),stageOf(S.buddy));buddyObj.scale.setScalar(.72);buddyObj.add(blob(.5));scene.add(buddyObj)}
 rebuildBuddy();window.__w3=true;
@@ -1315,8 +1328,8 @@ let az=0,dist=8,camT=new THREE.Vector3(SX,0,SY),girlRot=0;
 function draw(time){if(ENC.on){renderEnc(time);return}
   for(const c of C){if(!c.obj)c.obj=bushObj(c);const u=c.obj.userData,burst=Math.sin(time*1.4+c.ph)>.45;{const bs=u.inner.userData.bs;bs.material.rotation=burst?Math.sin(time*38)*.1:0;bs.material.color.copy(SC_TINT.value)}u.sp.position.y=.85+Math.sin(time*4+c.ph)*.06;u.sp.material.rotation=time*.8}
   scene.children.filter(o=>o.userData&&o.userData.inner&&!C.some(c=>c.obj===o)).forEach(o=>scene.remove(o));
-  girl.position.set(P.x,P.moving?Math.abs(Math.sin(time*12))*.04:0,P.y);{const u=girl.userData,sw=P.moving?Math.sin(time*12)*.55:0;if(u.legs){u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw*.8;u.arms[1].rotation.x=sw*.8;u.head.rotation.z=P.moving?0:Math.sin(time*1.5)*.04}}
-  {const u=girl.userData;if(u.spr){const ph=P.moving?(Math.sin(time*12)>0?1:2):0,dir=P.dir;let k=dir==='up'?'espalda-'+(ph||1):(dir==='left'||dir==='right')?'perfil-'+(ph||1):ph?'frente-'+ph:'frente';if(dir==='left'&&k.startsWith('perfil'))k+='-izq';if(u.cur!==k){u.spr.material.map=GIRL_T[k];u.cur=k}}}
+  girl.position.set(P.x,0,P.y);{const u=girl.userData,sw=P.moving?Math.sin(time*12)*.55:0;if(u.legs){u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw*.8;u.arms[1].rotation.x=sw*.8;u.head.rotation.z=P.moving?0:Math.sin(time*1.5)*.04}}
+  {const u=girl.userData;if(u.spr)girlAnim(u,time)}
   const want={down:0,up:Math.PI,left:-Math.PI/2,right:Math.PI/2}[P.dir];let d=want-girlRot;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;girlRot+=d*.25;girl.rotation.y=girlRot;
   if(buddyObj){buddyObj.position.set(Q.x,Math.abs(Math.sin(time*5))*.05,Q.y);const dx=P.x-Q.x,dz=P.y-Q.y;if(dx*dx+dz*dz>.01)buddyObj.rotation.y=Math.atan2(dx,dz);
     buddyObj.traverse(o=>{if(o.userData.spin)o.rotation.y=time*2});
@@ -1348,7 +1361,7 @@ function queueMsg(t){MQ.push(t)}
 function flushMsgs(){if(mqBusy||!MQ.length||paused())return;mqBusy=true;const t=MQ.shift();tip(t,3400);tone(880,0,.1);tone(1320,.1,.15);setTimeout(()=>{mqBusy=false;flushMsgs()},3600)}
 const paused=()=>ENC.on||!$('#ov').hidden||!$('#intro').hidden||!$('#sleep').hidden||!$('#zoom').hidden;
 function update(dt){if(paused()){P.moving=false;return}
-  if(P.path.length){const[nx,ny]=P.path[0],dx=nx-P.x,dy=ny-P.y,d=Math.hypot(dx,dy),sp2=4.2*dt;P.moving=true;
+  if(P.path.length){const[nx,ny]=P.path[0],dx=nx-P.x,dy=ny-P.y,d=Math.hypot(dx,dy);if(!P.moving){P.v=.4;P.walk=0}P.v=Math.min(1,P.v+dt*5);const sp2=4.2*dt*P.v*(P.path.length===1&&d<.45?Math.max(.5,d/.45):1);P.moving=true;if(d>1e-4){P.mx=dx/d;P.my=dy/d}P.walk+=Math.min(d,sp2);
     if(Math.abs(dx)>Math.abs(dy))P.dir=dx>0?'right':'left';else if(dy)P.dir=dy>0?'down':'up';
     if(d<=sp2){P.x=nx;P.y=ny;P.tx=nx;P.ty=ny;P.path.shift();arrive()}else{P.x+=dx/d*sp2;P.y+=dy/d*sp2}
     trail.push([P.x,P.y]);if(trail.length>40)trail.shift()}else P.moving=false;
