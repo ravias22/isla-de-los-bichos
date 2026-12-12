@@ -1071,7 +1071,7 @@ let ZR=null,ZS=null,ZC=null,ZG=null,zoomOn=false;
 function zoom(k,st,label){const z=$('#zoom'),box=$('#zbox');z.hidden=false;$('#zname').textContent=label;tone(880,0,.08);
   if(label&&label!=='???')say(label);
   if(DES[k]){box.innerHTML=`<img class="zimg" src="${DES[k][st>1?'c':'f']}" alt="">`;return}
-  if(!HAS3D){box.innerHTML=k==='pupi'?pupiSVG(st):bicho(W_OF(k),st);return}
+  if(!HAS3D){box.innerHTML=DES[k]?desImg(k,st):k==='pupi'?pupiSVG(st):bicho(W_OF(k),st);return}
   if(!ZR){ZR=new THREE.WebGLRenderer({antialias:true,alpha:true});ZR.setClearColor(0x000000,0);ZS=new THREE.Scene();ZS.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.9));
     const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(2,4,5);ZS.add(dl);ZC=new THREE.PerspectiveCamera(30,1,.1,50);ZC.position.set(0,.95,3.35);ZC.lookAt(0,.64,0)}
   const s=Math.round(Math.min(innerWidth*.86,innerHeight*.62,460));ZR.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ZR.setSize(s,s);box.innerHTML='';box.appendChild(ZR.domElement);
@@ -1716,7 +1716,7 @@ function resetTime(){S.time[today()]=0;S.extra[today()]=0;save();updTime()}
   b.addEventListener('click',()=>{if(held){held=false;return}if(paused())return;const m=Math.ceil(limitLeft()/60);
     const t=m<=1?'¡Queda menos de un minuto de juego!':'Quedan '+m+' minutos de juego.';tip(t,3000);say(t)})})();
 function showSleep(){if(ENC.on)finishEnc(false);E=null;view='';ov.hidden=true;$('#sleep').hidden=false;
-  $('#sleepc').innerHTML=`<div class="intro-pupi">${pupiSVG(1,true)}</div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button><button class="link nt" id="z-reset">Zona de padres: restablecer el tiempo de hoy</button>`;
+  $('#sleepc').innerHTML=`<div class="intro-pupi"><img src="../bichos/pupi-dormido.webp" alt=""></div><h1>Pupi tiene sueño</h1><p>Ya hemos jugado mucho hoy. ¡Mañana seguimos explorando la isla!</p><button class="link nt" id="z-parents">Zona de padres: dar 10 minutos más</button><button class="link nt" id="z-reset">Zona de padres: restablecer el tiempo de hoy</button>`;
   say('Pupi tiene sueño. ¡Mañana seguimos explorando!')}
 
 /* ===================== EVENTOS DE LAS VENTANAS ===================== */
