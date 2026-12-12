@@ -299,10 +299,7 @@ h2 .mini{width:44px;height:44px;margin-left:6px}
 #ethrow{display:inline-block;background:var(--paper);color:var(--text);text-shadow:none;border:var(--bw) solid var(--line);border-radius:99px;padding:6px 18px;box-shadow:0 4px 0 var(--line);margin:4px 0 6px}
 .ebubble .small2{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;opacity:1}
 .ebubble .small2::before{content:"";--ic:var(--i-up);width:22px;height:22px;background:#fff;animation:nudge 1.2s ease-in-out infinite;filter:drop-shadow(0 2px 0 var(--line))}
-.bub{position:relative;width:118px;height:118px;border-radius:50%;margin:0 auto 4px;border:4px solid var(--line);
-  background:var(--i-star-y) center 55%/46% no-repeat,radial-gradient(circle at 32% 26%,#fff 0 6%,#ff9a8f 16%,#ff4b3e 46%,#d0241b 78%,#a3140d 100%);
-  box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),inset 6px 8px 0 rgba(255,255,255,.18),0 10px 0 -2px rgba(42,33,64,.35),0 18px 26px rgba(0,0,0,.25);animation:bob 1.6s ease-in-out infinite}
-.bub::after{content:"";position:absolute;left:18%;top:12%;width:26%;height:16%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-30deg)}
+.bub{position:relative;width:128px;height:128px;margin:0 auto 4px;background:url(paisaje/bola.webp) center/contain no-repeat;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25));animation:bob 1.6s ease-in-out infinite}
 .mk,.tchip{text-shadow:none}
 
 /* selector de compañero */
@@ -1600,8 +1597,8 @@ $('#ebubble').addEventListener('pointerup',e=>{if(!drag)return;const t=e.timeSta
   const a=pts[0],z=pts[pts.length-1],dt=Math.max(16,z.t-a.t),vx=(z.x-a.x)/dt,vy=(a.y-z.y)/dt,dy=drag.y-e.clientY;drag=null;$('#ebubble .bub').style.transform='';
   if(dy>40&&vy>.15)throwBall({vx,vy,x:e.clientX,y:e.clientY});else noThrow()});
 const throwBubble=()=>throwBall(null);
-function ballMesh(){const bub=new THREE.Group(),k=BR/.34;bub.add(mesh(GEO.sph,mat('#e8322a'),[0,0,0],BR));bub.add(mesh(STARG,mat('#ffd23f',{emissive:'#6a4a00'}),[0,0,.32*k],.15*k));
-  const sh=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_T,color:'#ffffff',transparent:true,depthWrite:false}));sh.scale.setScalar(.2*k);sh.position.set(-.1*k,.12*k,.3*k);bub.add(sh);return bub}
+const BALL_T=HAS3D?new THREE.TextureLoader().load(SC_DIR+'bola.webp'):null;
+function ballMesh(){const bub=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:BALL_T,transparent:true,alphaTest:.05}));sp.center.set(.5,.43);sp.scale.setScalar(BR*2.5);bub.add(sp);bub.userData.sprite=sp;return bub}
 function throwBall(sw){const S3=ENC.s,cam=ENC.cam;$('#ebubble').hidden=true;whoosh();E.phase='flying';
   const bub=ballMesh();S3.sc.add(bub);S3.bubble=bub;const shd=blob(.32);S3.sc.add(shd);S3.ballSh=shd;
   let p0;if(sw){const n=new THREE.Vector3(sw.x/VW*2-1,-(sw.y/VH)*2+1,.5).unproject(cam).sub(cam.position).normalize();p0=cam.position.clone().addScaledVector(n,1.4);p0.y=Math.max(.35,p0.y)}
@@ -1624,7 +1621,7 @@ function physStep(dt){const b=ENC.ball,S3=ENC.s;if(!b||!S3||!S3.bubble)return;dt
     if(b.bn>=3||b.p.z<-5||Math.abs(b.p.x)>6||b.t>3||(b.p.y<=BR+.001&&Math.hypot(b.v.x,b.v.z)<.35))missBall(b)}
   if(b.st==='reb'&&b.t>.38){b.st='hold';b.v.set(0,0,0);absorb(b)}
   if(b.st==='drop'&&b.p.y<=BR+.001&&Math.abs(b.v.y)<.01&&Math.hypot(b.v.x,b.v.z)<.2){b.st='rest';b.v.set(0,0,0);
-    setTimeout(()=>{if(!E||!ENC.s||!ENC.s.bubble)return;const bb=ENC.s.bubble;tone(420,0,.08);tween(450,kk=>{bb.rotation.z=Math.sin(kk*Math.PI*2)*.4},()=>setTimeout(newQ,250))},250)}}
+    setTimeout(()=>{if(!E||!ENC.s||!ENC.s.bubble)return;const bb=ENC.s.bubble;tone(420,0,.08);tween(450,kk=>{bb.userData.sprite.material.rotation=Math.sin(kk*Math.PI*2)*.4},()=>setTimeout(newQ,250))},250)}}
 function hitFoe(b){const S3=ENC.s,k=ENC.ringK;ENC.ringOn=false;ENC.capturing=true;b.st='reb';b.t=0;
   const nrm=b.p.clone().sub(FOE_C).normalize();b.v.reflect(nrm).multiplyScalar(.28);b.v.y=Math.max(b.v.y,0)+2.4;b.v.z=Math.abs(b.v.z)*.5+.4;
   const q=k<.3?2:k<.6?1:0;if(q){encMsg(q===2?'¡Excelente!':'¡Genial!',1300);S.stars+=q===2?1:0;E.stars+=q===2?1:0;refreshTop()}
@@ -1641,7 +1638,7 @@ function noThrow(){encMsg('¡Desliza hacia arriba!',1200);tone(500,0,.08)}
 function releaseFoe(ok){const S3=ENC.s,f=S3.foe,bub=S3.bubble;ENC.ball=null;if(S3.ballSh){S3.sc.remove(S3.ballSh);S3.ballSh=null}if(bub){burst(bub.position.clone(),'#ffffff',1.5);S3.sc.remove(bub);S3.bubble=null}tone(ok?700:300,0,.15);
   f.visible=true;f.position.set(0,0,0);tween(450,k=>{f.scale.setScalar(1.3*Math.min(1,k*1.15));f.position.y=Math.sin(k*Math.PI)*.6},()=>{f.scale.setScalar(1.3);ENC.capturing=false;
     if(!ok){encMsg('¡Se ha escapado! Lánzala otra vez',1800)}setTimeout(readyThrow,ok?400:900)})}
-function wobbleCatch(){let n=0;const bub=ENC.s.bubble;const wob=()=>{if(!E)return;if(n>=3){caught(0);return}n++;tone(420,0,.08);tween(420,kk=>{if(bub)bub.rotation.z=Math.sin(kk*Math.PI*2)*.45},()=>setTimeout(wob,250))};setTimeout(wob,300)}
+function wobbleCatch(){let n=0;const bub=ENC.s.bubble;const wob=()=>{if(!E)return;if(n>=3){caught(0);return}n++;tone(420,0,.08);tween(420,kk=>{if(bub)bub.userData.sprite.material.rotation=Math.sin(kk*Math.PI*2)*.45},()=>setTimeout(wob,250))};setTimeout(wob,300)}
 function caught(q){const S3=ENC.s;burst(new THREE.Vector3(0,.5,.3),'#ffd23f',2.2);burst(new THREE.Vector3(-.4,.8,.3),'#ffffff',1.2);burst(new THREE.Vector3(.4,.8,.3),'#ffffff',1.2);yay();confetti();
   const w=E.w,c=E.c,isNew=!S.caught[w.word],lv0=level(),bonus=(c.gold?2:0)+q;
   S.caught[w.word]=(S.caught[w.word]||0)+1;if(c.gold)S.gold[w.word]=1;S.total++;S.stars+=bonus;ev('catch',w);checkMedals();save();refreshTop();
