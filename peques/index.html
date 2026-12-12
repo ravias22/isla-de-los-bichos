@@ -1694,9 +1694,9 @@ function drawKB(){ovc.innerHTML=`<div class="gtop"><h2>Apodo para ${info(KB.k).n
 /* ===================== FLAUTA ===================== */
 /* ===================== ZONA DE PADRES ===================== */
 let gateNext=null,gateAns=0;
-function gate(next,where){gateNext=next;const a=6+Math.floor(Math.random()*4),b=5+Math.floor(Math.random()*5);gateAns=a+b;
-  const html=`<div class="panel nt"><div class="gtop"><h2>Zona de padres</h2><button class="chip light" id="g-x">✕</button></div><p>Para entrar, resuelve esta suma:</p>
-  <div class="row3"><b style="font:800 30px 'Baloo 2'">${a} + ${b} =</b><input type="number" inputmode="numeric" id="g-in" aria-label="Resultado"><button class="btn2" id="g-ok">Entrar</button></div><p id="g-msg"></p></div>`;
+function gate(next,where){gateNext=next;const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);gateAns=a*b;
+  const html=`<div class="panel nt"><div class="gtop"><h2>Zona de padres</h2><button class="chip light" id="g-x">✕</button></div><p>Para entrar, resuelve esta multiplicación:</p>
+  <div class="row3"><b style="font:800 30px 'Baloo 2'">${a} × ${b} =</b><input type="number" inputmode="numeric" id="g-in" aria-label="Resultado"><button class="btn2" id="g-ok">Entrar</button></div><p id="g-msg"></p></div>`;
   if(where==='sleep'){$('#sleepc').innerHTML=html}else{view='gate';ov.hidden=false;ovc.innerHTML=html}
   setTimeout(()=>{const i=$('#g-in');if(i)i.focus()},50)}
 function checkGate(){if(+($('#g-in').value)===gateAns){const n=gateNext;gateNext=null;n()}else $('#g-msg').textContent='No es correcto. Inténtalo otra vez.'}
