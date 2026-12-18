@@ -248,7 +248,7 @@ h2 .mini{width:44px;height:44px;margin-left:6px}
 .word{text-align:center;font:700 clamp(52px,14.5vw,88px)/1.12 var(--read);letter-spacing:.05em;margin:4px 0 12px;overflow-wrap:anywhere;color:var(--text)}
 .frase{text-align:center;font:700 clamp(28px,7.5vw,44px)/1.25 var(--read);margin:6px 0 10px}
 .gap{display:inline-block;min-width:.8em;color:var(--orange);border-bottom:7px dashed var(--orange);line-height:1}
-.gap.fill{border-bottom-style:solid;color:var(--leaf-d);border-color:var(--leaf);animation:pop .35s}
+.gap.fill{border-bottom-style:solid;color:var(--leaf-d);border-color:var(--leaf);display:inline-block;transform-origin:50% 100%;animation:okpopS .5s}
 .pic{display:flex;justify-content:center;align-items:center;margin:0 0 6px}
 .emo{font-family:var(--emoji);font-size:clamp(96px,24vw,140px);line-height:1;filter:drop-shadow(0 5px 0 rgba(42,33,64,.15))}
 .emo-svg{width:clamp(110px,28vw,160px);height:auto}
@@ -261,8 +261,8 @@ h2 .mini{width:44px;height:44px;margin-left:6px}
   box-shadow:0 6px 0 var(--line),inset 0 3px 0 var(--shine),inset 0 -5px 0 rgba(42,33,64,.07);
   font:700 clamp(27px,7vw,36px)/1.1 var(--read);letter-spacing:.03em;transition:transform .08s,box-shadow .08s,background-color .2s}
 .opt:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line),inset 0 3px 0 var(--shine)}
-.opt.ok{background:var(--ok-bg);color:var(--ok-tx);animation:pop .4s;box-shadow:0 6px 0 var(--leaf-d),0 0 0 5px var(--leaf),inset 0 3px 0 var(--shine)}
-.opt.ok::after{content:"";position:absolute;top:-12px;right:-10px;width:30px;height:30px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--leaf) var(--i-check) center/62% no-repeat}
+.opt.ok{background:var(--ok-bg);color:var(--ok-tx);transform-origin:50% 100%;animation:okpop .55s;box-shadow:0 6px 0 var(--leaf-d),0 0 0 5px var(--leaf),inset 0 3px 0 var(--shine)}
+.opt.ok::after{content:"";animation:okbadge .45s cubic-bezier(.34,1.56,.64,1) .12s both;position:absolute;top:-12px;right:-10px;width:30px;height:30px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--leaf) var(--i-check) center/62% no-repeat}
 .opt.no{opacity:.35;animation:shake .4s}
 .opt:disabled{cursor:default}
 .hintme{animation:glow 1s infinite;box-shadow:0 6px 0 var(--line),0 0 0 6px var(--sun)!important}
@@ -469,15 +469,19 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* acierto: chispas que salen del botón y estrella que vuela arriba */
 .spk{position:fixed;left:0;top:0;z-index:300;pointer-events:none;width:22px;height:22px;will-change:transform,opacity;animation:spk .8s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes spk{0%{transform:translate(var(--x0),var(--y0)) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1) rotate(var(--r));opacity:0}}
+@keyframes spk{0%{transform:translate(var(--x0),var(--y0)) scale(.3);opacity:1}30%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0)) * .6),calc(var(--y0) + (var(--y1) - var(--y0)) * .6)) scale(1.35)}70%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1) rotate(var(--r));opacity:0}}
 .flystar{position:fixed;left:0;top:0;z-index:301;pointer-events:none;width:44px;height:44px;filter:drop-shadow(0 3px 0 rgba(42,33,64,.35));will-change:transform,opacity;animation:flystar 1s cubic-bezier(.5,-.3,.4,1) forwards}
 @keyframes flystar{0%{transform:translate(var(--x0),var(--y0)) scale(.4) rotate(0)}25%{transform:translate(var(--x0),calc(var(--y0) - 40px)) scale(1.4) rotate(-20deg)}85%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(.6) rotate(360deg);opacity:0}}
-.gotstar{animation:pop .45s}
+.gotstar{transform-origin:50% 100%;animation:okpopS .5s}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes shadowpulse{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.6}}
 @keyframes bob{50%{translate:0 -8px}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* acierto con «game feel»: golpe que aplasta, estirón, y muelle que se amortigua hasta quedar quieto */
+@keyframes okpop{0%{transform:scale(1.06,.8);animation-timing-function:cubic-bezier(.2,.8,.3,1)}30%{transform:scale(.97,1.13);animation-timing-function:ease-in-out}55%{transform:scale(1.02,.95);animation-timing-function:ease-in-out}78%{transform:scale(.995,1.02);animation-timing-function:ease-out}100%{transform:none}}
+@keyframes okpopS{0%{transform:scale(1.25,.75);animation-timing-function:cubic-bezier(.2,.8,.3,1)}30%{transform:scale(.88,1.18);animation-timing-function:ease-in-out}55%{transform:scale(1.07,.94);animation-timing-function:ease-in-out}78%{transform:scale(.98,1.02);animation-timing-function:ease-out}100%{transform:none}}
+@keyframes okbadge{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
 @keyframes popin{0%{transform:translateY(40px) scale(.2)}100%{transform:none}}
 @keyframes popcard{0%{transform:translateY(24px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0}}
@@ -1830,7 +1834,12 @@ function level(){return 1+Math.floor(S.total/5)}
 /* acierto: chispas desde el botón (o el centro del reto) y, si es a la primera, estrella volando arriba */
 /* reacciones del compañero en el combate: salto con estirón al acertar, encogerse y negar al fallar */
 function budReact(ok){if(!ENC.on||!ENC.s||!ENC.s.bud||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const u=ENC.s.bud.userData;
-  if(ok)tween(700,k=>{const t=k<.18?0:(k-.18)/.82,up=t>0&&t<1?Math.sin(t*Math.PI):0;u.jy=up*.55;u.jq=k<.18?1-.22*Math.sin(k/.18*Math.PI):t>.85?1-.15*Math.sin((t-.85)/.15*Math.PI):1+.12*up;u.jr=Math.sin(t*Math.PI*2)*.12*up},()=>{u.jy=0;u.jq=1;u.jr=0});
+  if(ok)tween(820,k=>{const eo=x=>1-(1-x)*(1-x);let y=0,q=1,r=0;
+    if(k<.15)q=1-.2*eo(k/.15);
+    else if(k<.6){const s=(k-.15)/.45,h=4*s*(1-s);y=.6*h;q=1+.18*(1-h);r=Math.sin(s*Math.PI*2)*.12}
+    else if(k<.68)q=1.18-.4*eo((k-.6)/.08);
+    else{const x=(k-.68)/.32;q=1-.22*(1-x)*(1-x)*Math.cos(x*Math.PI*3)}
+    u.jy=y;u.jq=q;u.jr=r},()=>{u.jy=0;u.jq=1;u.jr=0});
   else tween(900,k=>{u.jq=1-.1*Math.sin(Math.min(1,k*3)*Math.PI*.5)*(1-k);u.jr=Math.sin(k*Math.PI*6)*.1*(1-k)},()=>{u.jq=1;u.jr=0})}
 function cheer(b,first){budReact(true);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const el=b||document.querySelector('#chal')||document.body,r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+Math.min(r.height/2,90),ic=['#ffc93c','#ff9f1c','#ffffff','#ffe066','#ff5f57','#9a5bd8'],ST=c=>`<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1.8l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 16.9l-6.2 3.6 1.6-6.9L2.1 8.9l7-.7z" fill="${c}" stroke="#2a2140" stroke-width="2" stroke-linejoin="round"/></svg>`;
