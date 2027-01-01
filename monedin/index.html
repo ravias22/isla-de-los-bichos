@@ -241,6 +241,7 @@ body.noche .link{color:#d8cfe8}
 <div id="fb" role="status"><div></div></div>
 <div id="toast" role="status"></div>
 
+<script src="copia.js?v=1"></script>
 <script>
 {
 /* ================= Estado ================= */
@@ -645,9 +646,11 @@ app.innerHTML=`<div class="top"><button class="redondo" data-a="inicio" aria-lab
 <p class="nota">Dificultad dentro de cada nivel (0–2): ${[1,2,3,4].map(n=>`nivel ${n}: ${S.dif[n]||0}`).join(' · ')}. Sube sola si acierta 7 de 8 a la primera y baja si acierta menos de la mitad.</p></div>
 <div class="card" style="align-items:stretch;text-align:start">
 <button class="sw" role="switch" aria-checked="${S.voz}" data-a="vozauto"><span>Leer en voz alta cada pregunta<br><span class="nota">La lista de la compra y los problemas nunca se leen solos: ella toca las palabras que no sepa.</span></span><b></b></button>
+<b>Copiar o cargar el progreso</b><div id="copia"></div>
 <button class="btn sol" data-a="claseinicio" style="font-size:19px">🏫 Modo clase (pizarra digital)</button>
 <p class="nota">También se abre directamente añadiendo #clase al final de la dirección.</p>
-<button class="btn rojo" data-a="borrar" data-v="${paso?2:1}" style="font-size:19px">${paso?'¿Seguro? Toca otra vez para borrarlo todo':'Empezar de cero'}</button></div>`}
+<button class="btn rojo" data-a="borrar" data-v="${paso?2:1}" style="font-size:19px">${paso?'¿Seguro? Toca otra vez para borrarlo todo':'Empezar de cero'}</button></div>`;
+save();copiaProgreso(document.getElementById('copia'),{app:'MONEDIN',clave:K,btn:'btn sol',valida:d=>d&&typeof d.hucha==='number'&&isFinite(d.hucha)&&Array.isArray(d.tengo)?d:null,resumen:d=>fmt(d.hucha||0)+' en la hucha, premios: '+((d.tengo||[]).length+(d.deco||[]).length)})}
 
 /* ================= Eventos ================= */
 const act={

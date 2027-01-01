@@ -299,10 +299,13 @@ function familias(){
   <h3>Sonido</h3>${seg('mute',[[false,'Activado'],[true,'Silencio']])}
   <h3>Empezar desde</h3>${seg('from',ZONAS.slice(0,3).map((z,i)=>[i,z.n]))}<div style="height:8px"></div>${seg('from',ZONAS.slice(3).map((z,i)=>[i+3,z.n]))}
   <h3>Cómo acompañarla</h3><ul><li>Una o dos misiones al día bastan. Es mejor poco y a menudo.</li><li>No os saltéis el reto en papel. El dedo enseña el recorrido, pero la presión y el agarre solo se entrenan con lápiz.</li><li>Papel un poco inclinado, pies apoyados y lápiz sujeto sin apretar.</li><li>Elogia algo concreto: «qué bien has cerrado la a».</li><li>Los colores de la pauta indican la altura: cielo para las letras altas, hierba para todas y tierra para las que bajan.</li><li>Cada colegio tiene su modelo de letra. Si alguna se escribe distinto en su cuaderno, manda la del colegio.</li></ul>
-  <p>El progreso se guarda solo en este navegador. La app no envía ningún dato.</p>
+  <h3>Copiar o cargar el progreso</h3><div id="copia"></div>
+  <p style="margin-top:18px">El progreso se guarda solo en este navegador. La app no envía ningún dato.</p>
   <p style="margin-top:22px"><button class="btn sm w" id="f-r">Borrar todo el progreso</button></p>`,'fam');
   $('#sheet-in').querySelectorAll('canvas[data-i]').forEach(c=>{const[l,k]=[...c.dataset.i];mini(c,S.l[l][k])});
   $('#sheet-in').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const k=b.parentNode.dataset.k;S[k]=JSON.parse(b.dataset.s);save();$('#sheet-in').querySelectorAll(`[data-k="${k}"] button`).forEach(x=>x.setAttribute('aria-pressed',x===b));if(k==='rate')say('Así suena la voz de Pupi.')}};
+  copiaProgreso($('#copia'),{app:'LETRAS',clave:KEY,btn:'btn sm w',valida:d=>{if(!d||typeof d.w!=='object'||!d.w||typeof d.l!=='object'||!d.l)return null;for(const w in d.w)if(!B[w])delete d.w[w];for(const l in d.l)if(!GUIA[l])delete d.l[l];return d},
+    resumen:d=>'palabras: '+Object.keys(d.w||{}).length+', letras seguras: '+Object.keys(d.l||{}).filter(l=>d.l[l].m>=2).length});
   $('#f-r').onclick=()=>ask('<h2>¿Borrar todo?</h2><p>Se perderán los bichos y las letras conseguidas. No se puede deshacer.</p><div class="row"><button class="btn sm w" data-v="">Cancelar</button><button class="btn sm" data-v="1">Borrar</button></div>').then(v=>{if(v){S=JSON.parse(JSON.stringify(S0));S.day=hoy();save();familias()}});
 }
 $('#b-fam').onclick=puerta;
