@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Los juegos de Alba</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Accesos directos a los juegos de Alba.">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Alba">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3fa564">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600 800;src:url(../letras/fuentes/baloo2-800.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;min-height:100%}
+body{--line:#2a2140;color:var(--line);font:800 20px/1.1 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(fondo.webp) 50% 50%/cover}
+main{min-height:100vh;min-height:100dvh;max-width:620px;margin:auto;padding:26px 16px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:clamp(38px,11.5vw,58px);line-height:.95;color:#fff;-webkit-text-stroke:9px var(--line);paint-order:stroke fill;text-align:center}
+a{color:inherit;text-decoration:none;display:block;border:4px solid var(--line);border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 7px 0 var(--line);transition:transform .08s,box-shadow .08s;position:relative}
+a:active{transform:translateY(6px);box-shadow:0 1px 0 var(--line)}a:focus-visible{outline:5px solid #fff;outline-offset:3px}img{display:block;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{flex:1;display:grid;grid-template-rows:repeat(3,minmax(128px,1fr));gap:16px}
+a svg{position:absolute;inset:0;width:100%;height:100%}a img{position:absolute;bottom:4%;height:92%;width:auto}
+a span{position:absolute;color:#fff;font-size:clamp(28px,8.4vw,44px);line-height:.95;-webkit-text-stroke:8px var(--line);paint-order:stroke fill;width:50%;top:50%;transform:translateY(-50%);text-align:center}
+.iz img{left:3%}.iz span{right:3%}.de img{right:3%}.de span{left:3%}
+</style>
+</head>
+<body>
+<main>
+<h1>Los juegos de Alba</h1>
+<nav>
+<a class="iz" href="/isla-de-los-bichos/peques/"><svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice"><rect width="360" height="200" fill="#ffb3e0"/><circle cx="95" cy="180" r="150" fill="none" stroke="#ff6b6b" stroke-width="14"/><circle cx="95" cy="180" r="136" fill="none" stroke="#ffb03b" stroke-width="14"/><circle cx="95" cy="180" r="122" fill="none" stroke="#ffe14d" stroke-width="14"/><circle cx="95" cy="180" r="108" fill="none" stroke="#5fd068" stroke-width="14"/><circle cx="95" cy="180" r="94" fill="none" stroke="#4aa8ff" stroke-width="14"/><circle cx="95" cy="180" r="80" fill="none" stroke="#9b7bff" stroke-width="14"/><path d="M0 176Q180 140 360 178V200H0Z" fill="#6cc95a"/></svg><img src="pupi.webp" alt=""><span>Bichos</span></a>
+<a class="de" href="/isla-de-los-bichos/trazos/"><svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round"><rect width="360" height="200" fill="#86d8f2"/><path d="M0 70Q180 20 360 80V200H0Z" fill="#8fd46c"/><path d="M-20 165C60 165 70 120 150 150S250 190 380 120" stroke="#2a2140" stroke-width="54"/><path d="M-20 165C60 165 70 120 150 150S250 190 380 120" stroke="#ffedc2" stroke-width="44"/><path d="M-20 165C60 165 70 120 150 150S250 190 380 120" stroke="#d9b36a" stroke-width="5" stroke-dasharray=".1 16"/></svg><img src="pupi2.webp" alt=""><span>Caminos</span></a>
+<a class="iz" href="/vega-estrellas/alba/"><svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice"><rect width="360" height="200" fill="#3fa564"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(0 100 105)"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(60 100 105)"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(120 100 105)"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(180 100 105)"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(240 100 105)"/><ellipse cx="100" cy="48" rx="34" ry="52" fill="#ff8fc4" stroke="#e0609f" stroke-width="4" transform="rotate(300 100 105)"/><circle cx="100" cy="105" r="42" fill="#ffd23f"/><path d="M0 182Q180 150 360 184V200H0Z" fill="#2f8a4f"/></svg><img src="nilo.webp" alt=""><span>Jardín</span></a>
+</nav>
+</main>
+</body>
+</html>

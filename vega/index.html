@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Los juegos de Vega</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Accesos directos a los juegos de Vega.">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Vega">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a2a8c">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600 800;src:url(../letras/fuentes/baloo2-800.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;min-height:100%}
+body{--line:#2a2140;color:var(--line);font:800 20px/1.1 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(fondo.webp) 50% 50%/cover}
+main{min-height:100vh;min-height:100dvh;max-width:620px;margin:auto;padding:26px 16px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:clamp(38px,11.5vw,58px);line-height:.95;color:#fff;-webkit-text-stroke:9px var(--line);paint-order:stroke fill;text-align:center}
+a{color:inherit;text-decoration:none;display:block;border:4px solid var(--line);border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 7px 0 var(--line);transition:transform .08s,box-shadow .08s;position:relative}
+a:active{transform:translateY(6px);box-shadow:0 1px 0 var(--line)}a:focus-visible{outline:5px solid #fff;outline-offset:3px}img{display:block;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;align-content:center}
+nav img{width:100%;aspect-ratio:1;object-fit:cover;border-bottom:4px solid var(--line)}
+nav span{display:grid;place-items:center;text-align:center;min-height:62px;padding:8px 8px 5px;font-size:clamp(17px,4.9vw,24px)}
+</style>
+</head>
+<body>
+<main>
+<h1>Los juegos de Vega</h1>
+<nav>
+<a href="/isla-de-los-bichos/"><img src="bichos.webp" alt=""><span>La isla de los bichos</span></a>
+<a href="/isla-de-los-bichos/letras/"><img src="letras.webp" alt=""><span>La isla de las letras</span></a>
+<a href="/vega-estrellas/"><img src="reino.webp" alt=""><span>El Reino de las Estrellas</span></a>
+<a href="/isla-de-los-bichos/monedin/"><img src="monedin.webp" alt=""><span>Las compras de Monedín</span></a>
+</nav>
+</main>
+</body>
+</html>

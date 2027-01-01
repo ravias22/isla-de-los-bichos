@@ -1,0 +1,16 @@
+{
+  "name": "Las compras de Monedín",
+  "short_name": "Monedín",
+  "description": "Juego para aprender a usar los euros",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3d9a4",
+  "theme_color": "#e5483b",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
