@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Los caminos de Pupi</title>
+<meta name="claude:search" content="Juego de primeros trazos para niños de unos 3 años. Se lleva a Pupi con el dedo por caminos rectos, curvos y redondos, y después por números y vocales mayúsculas. Cada número se cuenta antes con fresas. Todo va con voz y dibujos, sin leer y sin fallos. Estilo de cuento infantil ilustrado.">
+<link rel="apple-touch-icon" sizes="180x180" href="iconos/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Caminos">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7fd0f5">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600 800;src:url(fuentes/baloo2-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Andika;font-weight:700;src:url(fuentes/andika-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--line:#2a2140;--orange:#ff8a3d;--orange-d:#c9561a;--sun:#ffd23f;--leaf:#3fb862;--leaf-d:#23803f;--ui:"Baloo 2",system-ui,sans-serif;--read:Andika,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}
+body{background:#8fd46c;color:var(--line);font:700 18px/1.4 var(--read);overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;padding:0;border:0;background:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}img{-webkit-user-drag:none;pointer-events:none}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rb{width:60px;height:60px;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 var(--line)}
+.rb:active{transform:translateY(4px);box-shadow:none}.rb svg{width:32px;height:32px;fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.btn{font:800 20px/1.1 var(--ui);color:#fff;background:var(--orange);border:3px solid var(--line);border-radius:18px;padding:12px 18px 10px;min-height:50px;box-shadow:0 5px 0 var(--line)}.btn.w{background:#fff;color:var(--line)}
+/* inicio */
+#home{max-width:620px;margin:auto}
+.hero{position:relative;height:min(74vh,600px);min-height:470px;overflow:hidden;background:#7fd0f5 url(img/cielo.webp) 50% 0/auto 52%}
+.hero>svg{position:absolute;inset:auto 0 0;width:100%;height:74%}
+.hero h1{position:absolute;z-index:2;inset:20px 84px auto 20px;font:800 clamp(36px,10.5vw,52px)/.95 var(--ui);color:#fff;-webkit-text-stroke:9px var(--line);paint-order:stroke fill}
+.hero .rb{position:absolute;z-index:3;top:18px;right:16px;width:48px;height:48px}.hero .rb svg{width:26px;height:26px}
+.hero img{position:absolute}
+.pu{width:42%;max-width:210px;left:7%;bottom:22%;animation:hop 2.4s infinite}
+@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-16px) rotate(-3deg)}90%{transform:none}}
+#b-go{position:absolute;right:9%;bottom:20%;width:min(38vw,170px);aspect-ratio:1;border-radius:50%;background:var(--orange);border:5px solid var(--line);box-shadow:0 8px 0 var(--orange-d),0 13px 0 var(--line);display:grid;place-items:center;animation:pul 1.6s infinite}
+#b-go:active{transform:translateY(8px);box-shadow:0 0 0 var(--orange-d),0 5px 0 var(--line)}#b-go svg{width:54%;margin-left:10%}
+@keyframes pul{50%{scale:1.06}}
+.row{padding:16px 16px 26px;border-top:3px solid var(--line)}.row h2{font:800 27px/1.1 var(--ui);margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.cd{position:relative;border:3px solid var(--line);border-radius:20px;background:#fffdf6;aspect-ratio:.86;box-shadow:0 5px 0 var(--line);display:grid;place-items:center}
+.cd:active{transform:translateY(4px);box-shadow:none}.cd svg.p{width:86%;height:88%}.cd .st{position:absolute;top:-9px;right:-7px;width:32px;height:32px}
+/* juego */
+#play{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;transition:background .4s;overflow:hidden}
+.top{width:100%;max-width:620px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 4px;z-index:3}
+.top p{flex:1;text-align:center;font:800 23px/1.1 var(--ui)}
+#st{flex:1;width:100%;max-width:620px;min-height:0;position:relative}
+#st>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible}
+.dots{display:flex;gap:10px;height:34px;align-items:center;padding-bottom:12px}.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:#fff}.dots i.on{background:var(--sun)}
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 16px}
+.ctr>.b{width:min(62vw,42vh,300px);aspect-ratio:1;object-fit:contain}
+.yay{animation:yay .7s 3}@keyframes yay{50%{transform:translateY(-26px) rotate(5deg) scale(1.06)}}
+.big{font:800 min(34vw,170px)/.95 var(--ui);color:#fff;-webkit-text-stroke:14px var(--line);paint-order:stroke fill}
+.food{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:380px}
+.fr{width:min(22vw,92px);aspect-ratio:1;border-radius:24px;background:#ffffffb8;border:3px solid var(--line);display:grid;place-items:center;transition:transform .35s,opacity .35s}.fr svg{width:78%}
+.fr.ya{opacity:.25;transform:scale(.7)}.fr.m{width:min(17vw,74px)}
+.plate{width:min(56vw,230px);background:none}
+.out{background:#fffaf0;border:3px solid var(--line);border-radius:24px;padding:14px 18px;text-align:center;max-width:380px;font-size:21px;line-height:1.3}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+/* familias */
+#fam{position:fixed;inset:0;z-index:9;background:#fff6e0;overflow:auto;font:16px/1.5 system-ui,sans-serif}#fam>div{max-width:620px;margin:auto;padding:16px 16px 50px}
+#fam h2{font:800 29px/1 var(--ui);flex:1}#fam h3{font:800 21px/1.2 var(--ui);margin:22px 0 8px}#fam li{margin-bottom:8px}#fam ul{padding-left:20px;margin:0}
+.seg{display:flex;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.seg button{flex:1;min-height:46px;font:700 16px/1.1 var(--ui);border-left:2px solid var(--line)}.seg button:first-child{border:0}.seg [aria-pressed=true]{background:var(--line);color:#fff}
+#ask{position:fixed;inset:0;z-index:12;background:#2a2140aa;display:grid;place-items:center;padding:20px}#ask>div{background:#fffaf0;border:3px solid var(--line);border-radius:26px;padding:20px;display:grid;gap:14px;justify-items:center;text-align:center;max-width:370px;width:100%}#ask h2{font:800 25px/1.1 var(--ui)}#ask .r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero">
+    <svg viewBox="0 0 390 400" preserveAspectRatio="none"><path d="M0 110C90 40 190 60 250 100S360 90 390 70V400H0Z" fill="#a9e07c"/><path d="M0 190C120 120 240 200 390 140V400H0Z" fill="#8fd46c"/></svg>
+    <img src="img/d-rosa.webp" alt="" style="width:27%;left:2%;bottom:55%"><img src="img/d-arbol.webp" alt="" style="width:30%;right:0;bottom:52%"><img src="img/d-flores.webp" alt="" style="width:26%;left:-4%;bottom:3%"><img src="img/d-seta.webp" alt="" style="width:17%;right:3%;bottom:2%">
+    <h1>Los caminos de Pupi</h1>
+    <button class="rb" id="b-fam" aria-label="Zona de familias"><svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="3.5"/><circle cx="17" cy="10" r="2.6"/><path d="M2 20c0-4.500 2.600-7 6-7s6 2.500 6 7M14.500 15.500c3.500-1 6.500.800 7 4.500"/></svg></button>
+    <img class="pu" src="img/pupi-t.webp" alt="Pupi">
+    <button id="b-go" aria-label="Jugar"><svg viewBox="0 0 24 24"><path d="M5 3.500 20.500 12 5 20.500Z" fill="#fff" stroke="#2a2140" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </section>
+  <div id="rows"></div>
+</main>
+<section id="play" hidden>
+  <div class="top"><button class="rb" id="p-x" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v10h12V10"/></svg></button><p id="tip"></p><button class="rb" id="p-say" aria-label="Oír otra vez"><svg viewBox="0 0 24 24"><path d="M3 9.500h4L12.500 5v14L7 14.500H3zM16 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button></div>
+  <div id="st"></div><div class="dots" id="dots"></div>
+</section>
+<section id="fam" hidden><div id="fam-in"></div></section>
+<div id="ask" hidden></div><canvas id="fx"></canvas>
+<script src="caminos.js"></script>
+</body>
+</html>
